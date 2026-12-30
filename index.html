@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中医内科学大作战 · 期末通关宝典</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F8F6F1',      // 米白护眼底色
+                        paperDark: '#ECE6DA',  // 次级背景
+                        indigoTcm: '#2B4C59',  // 青黛主色
+                        indigoLight: '#416D7E',
+                        cinnabar: '#B84A39',   // 朱砂点缀色
+                        cinnabarLight: '#FCECE9',
+                        jade: '#4A7C59',       // 苍翠成功色
+                        jadeLight: '#EAF3ED',
+                        ink: '#2A2826',
+                        inkMuted: '#6D6862'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+                        serif: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8F6F1;
+            color: #2A2826;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F8F6F1; }
+        ::-webkit-scrollbar-thumb { background: #CFC5B4; border-radius: 3px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 3D 闪卡翻转 */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .is-flipped .transform-style-3d { transform: rotateY(180deg); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- 顶部固定导航栏 -->
+    <header class="sticky top-0 z-40 bg-indigoTcm text-paper shadow-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between py-3 gap-3">
+                <!-- 标题区 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('knowledge', 'all')">
+                        <div class="w-10 h-10 rounded-full bg-cinnabar flex items-center justify-center text-white font-serif font-bold text-xl shadow-inner border-2 border-paper/30 shrink-0">
+                            医
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-xl font-serif font-bold tracking-wide leading-tight">中医内科学大作战</h1>
+                            <p class="text-[11px] sm:text-xs text-paper/75">期末通关宝典 · 85题扩充题库版</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleStatsModal()" class="md:hidden px-3 py-1.5 rounded-lg bg-white/15 text-xs flex items-center gap-1.5 active:bg-white/25">
+                        <i class="fa-solid fa-chart-pie"></i> 进度
+                    </button>
+                </div>
+
+                <!-- 全局实时搜索框 -->
+                <div class="relative w-full md:w-72 lg:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-paper/60 text-sm"></i>
+                    <input type="text" id="global-search" oninput="handleSearch(this.value)"
+                        placeholder="搜索病名、证型、方剂 (如: 归脾汤、二陈汤)..."
+                        class="w-full pl-10 pr-8 py-2 rounded-full bg-white/15 border border-white/20 text-paper placeholder-paper/65 text-sm focus:outline-none focus:bg-white/25 focus:border-white/50 transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-paper/70 hover:text-white">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- 桌面端进度条 -->
+                <div class="hidden md:flex items-center space-x-5 text-xs shrink-0">
+                    <div class="flex flex-col items-end">
+                        <span class="text-paper/80 mb-1">闪卡掌握: <strong id="top-fc-progress" class="text-white">0/45</strong></span>
+                        <div class="w-24 h-2 bg-black/25 rounded-full overflow-hidden">
+                            <div id="top-fc-bar" class="h-full bg-jade transition-all duration-300" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-paper/80 mb-1">题库正确率: <strong id="top-quiz-acc" class="text-white">0%</strong></span>
+                        <div class="w-24 h-2 bg-black/25 rounded-full overflow-hidden">
+                            <div id="top-quiz-bar" class="h-full bg-cinnabar transition-all duration-300" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主功能导航标签页 -->
+            <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto pb-2 pt-0.5 no-scrollbar text-xs sm:text-sm">
+                <button onclick="switchView('knowledge', currentChapter)" data-tab="knowledge" class="nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 bg-paper text-indigoTcm">
+                    <i class="fa-solid fa-book-medical"></i> 核心知识点
+                </button>
+                <button onclick="switchView('flashcards')" data-tab="flashcards" class="nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 text-paper/80 hover:bg-white/10">
+                    <i class="fa-solid fa-layer-group"></i> 高频闪卡 <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-cinnabar text-white">45</span>
+                </button>
+                <button onclick="switchView('quiz')" data-tab="quiz" class="nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 text-paper/80 hover:bg-white/10">
+                    <i class="fa-solid fa-list-check"></i> 单选题库 <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-jade text-white">85</span>
+                    <span id="nav-wrong-badge" class="hidden text-[11px] px-1.5 py-0.5 rounded-full bg-cinnabar text-white">0错</span>
+                </button>
+                <button onclick="switchView('cases')" data-tab="cases" class="nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 text-paper/80 hover:bg-white/10">
+                    <i class="fa-solid fa-stethoscope"></i> 病例分析 <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/20 text-white">6</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+        <!-- 搜索提示条 -->
+        <div id="search-banner" class="hidden mb-5 p-3 rounded-xl bg-cinnabarLight border border-cinnabar/25 flex items-center justify-between text-xs sm:text-sm animate-fade-in">
+            <span class="text-cinnabar font-medium"><i class="fa-solid fa-filter mr-1.5"></i>正在搜索：“<strong id="search-term-display"></strong>”，共匹配 <strong id="search-count-display">0</strong> 项知识点</span>
+            <button onclick="clearSearch()" class="px-3 py-1 rounded-lg bg-cinnabar text-white text-xs hover:opacity-90">清除</button>
+        </div>
+
+        <!-- ================= 视图 1：核心知识点 ================= -->
+        <section id="view-knowledge" class="view-section animate-fade-in">
+            <div class="flex flex-wrap gap-2 mb-5">
+                <button onclick="filterChapter('all')" data-ch="all" class="ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-indigoTcm text-white">全部章节</button>
+                <button onclick="filterChapter('general')" data-ch="general" class="ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-white text-ink hover:bg-paperDark border border-paperDark">总论</button>
+                <button onclick="filterChapter('lung')" data-ch="lung" class="ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-white text-ink hover:bg-paperDark border border-paperDark">肺系病证 (8)</button>
+                <button onclick="filterChapter('heart')" data-ch="heart" class="ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-white text-ink hover:bg-paperDark border border-paperDark">心脑系病证 (11)</button>
+                <button onclick="filterChapter('spleen')" data-ch="spleen" class="ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-white text-ink hover:bg-paperDark border border-paperDark">脾胃系病证 (9)</button>
+            </div>
+            <div id="knowledge-container" class="space-y-5"></div>
+        </section>
+
+        <!-- ================= 视图 2：45张高频闪卡 ================= -->
+        <section id="view-flashcards" class="view-section hidden animate-fade-in">
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-paperDark mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                        <select id="fc-chapter-filter" onchange="filterFlashcards()" class="px-3 py-1.5 rounded-lg border border-paperDark bg-paper text-ink focus:outline-none">
+                            <option value="all">全部章节 (45)</option>
+                            <option value="lung">肺系病证 (15)</option>
+                            <option value="heart">心脑系病证 (15)</option>
+                            <option value="spleen">脾胃系病证 (15)</option>
+                        </select>
+                        <select id="fc-status-filter" onchange="filterFlashcards()" class="px-3 py-1.5 rounded-lg border border-paperDark bg-paper text-ink focus:outline-none">
+                            <option value="all">全部状态</option>
+                            <option value="review">仅看需复习</option>
+                            <option value="mastered">仅看已掌握</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-lg bg-paperDark hover:bg-indigoTcm hover:text-white text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i> 随机洗牌
+                        </button>
+                        <span class="text-sm font-mono font-bold text-indigoTcm ml-1" id="fc-counter">1 / 45</span>
+                    </div>
+                </div>
+
+                <!-- 闪卡翻转区 -->
+                <div id="flashcard-stage" class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer mb-5" onclick="flipCurrentCard()">
+                    <div class="relative w-full h-full transform-style-3d">
+                        <!-- 正面 -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-lg border-2 border-indigoTcm/15 p-6 sm:p-10 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span id="fc-front-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigoTcm/10 text-indigoTcm">肺系病证</span>
+                                <span id="fc-status-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-paperDark text-inkMuted">未学习</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 id="fc-front-disease" class="text-sm font-bold text-cinnabar tracking-widest mb-2">感冒</h3>
+                                <h2 id="fc-front-syndrome" class="text-2xl sm:text-4xl font-serif font-bold text-indigoTcm mb-4">风寒束表证</h2>
+                                <p id="fc-front-keywords" class="text-inkMuted text-sm sm:text-base max-w-md mx-auto leading-relaxed">恶寒重发热轻，无汗，鼻塞流清涕，脉浮紧</p>
+                            </div>
+                            <div class="text-center text-xs text-inkMuted flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-hand-pointer"></i> 点击翻转查看治法与代表方
+                            </div>
+                        </div>
+                        <!-- 背面 -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigoTcm text-paper rounded-3xl shadow-lg p-6 sm:p-10 flex flex-col justify-between">
+                            <div class="flex justify-between items-center border-b border-white/15 pb-3">
+                                <span id="fc-back-title" class="text-sm font-medium text-paper/80">感冒 · 风寒束表证</span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-cinnabar text-white font-bold">答案解析</span>
+                            </div>
+                            <div class="space-y-4 my-auto text-left">
+                                <div>
+                                    <span class="text-xs text-paper/60 block mb-1">治法</span>
+                                    <p id="fc-back-method" class="text-xl sm:text-2xl font-serif font-bold text-amber-200">辛温解表</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-paper/60 block mb-1">代表方剂</span>
+                                    <p id="fc-back-formula" class="text-xl sm:text-2xl font-bold text-white">荆防达表汤 / 荆防败毒散</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-paper/60 block mb-1">常用药物</span>
+                                    <p id="fc-back-herbs" class="text-sm sm:text-base text-paper/90 leading-relaxed">荆芥、防风、苏叶、白芷、葱白、生姜</p>
+                                </div>
+                            </div>
+                            <div class="text-center text-xs text-paper/60">点击翻回正面</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 闪卡操作按钮 -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                    <button onclick="prevCard()" class="py-3 rounded-xl bg-white border border-paperDark hover:bg-paperDark text-indigoTcm text-xs sm:text-sm font-medium transition shadow-sm flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-chevron-left"></i> 上一张
+                    </button>
+                    <button onclick="markCard('review')" class="py-3 rounded-xl bg-cinnabarLight border border-cinnabar/30 hover:bg-cinnabar hover:text-white text-cinnabar text-xs sm:text-sm font-medium transition shadow-sm flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> 待复习
+                    </button>
+                    <button onclick="markCard('mastered')" class="py-3 rounded-xl bg-jadeLight border border-jade/30 hover:bg-jade hover:text-white text-jade text-xs sm:text-sm font-medium transition shadow-sm flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-check"></i> 已掌握
+                    </button>
+                    <button onclick="nextCard()" class="py-3 rounded-xl bg-white border border-paperDark hover:bg-paperDark text-indigoTcm text-xs sm:text-sm font-medium transition shadow-sm flex items-center justify-center gap-1">
+                        下一张 <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 视图 3：85题单选题库与模拟测验 ================= -->
+        <section id="view-quiz" class="view-section hidden animate-fade-in">
+            <div class="max-w-4xl mx-auto">
+                <!-- 题库控制面板 -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-paperDark mb-5 space-y-3">
+                    <!-- 分类标签 -->
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                        <button onclick="setQuizFilter('all')" data-qfilter="all" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-indigoTcm text-white transition">全部题目 (85)</button>
+                        <button onclick="setQuizFilter('general')" data-qfilter="general" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-paperDark text-ink hover:bg-indigoTcm/15 transition">总论 (10)</button>
+                        <button onclick="setQuizFilter('lung')" data-qfilter="lung" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-paperDark text-ink hover:bg-indigoTcm/15 transition">肺系 (25)</button>
+                        <button onclick="setQuizFilter('heart')" data-qfilter="heart" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-paperDark text-ink hover:bg-indigoTcm/15 transition">心脑系 (25)</button>
+                        <button onclick="setQuizFilter('spleen')" data-qfilter="spleen" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-paperDark text-ink hover:bg-indigoTcm/15 transition">脾胃系 (25)</button>
+                        <button onclick="setQuizFilter('wrong')" data-qfilter="wrong" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cinnabarLight text-cinnabar border border-cinnabar/25 hover:bg-cinnabar hover:text-white transition">
+                            <i class="fa-solid fa-book-open mr-1"></i>错题本 (<span id="quiz-wrong-count">0</span>)
+                        </button>
+                    </div>
+
+                    <!-- 模式切换与统计 -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-paperDark/70 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2">
+                            <button onclick="setQuizMode('sequential')" id="btn-mode-seq" class="px-3 py-1.5 rounded-lg bg-indigoTcm text-white font-medium transition">
+                                <i class="fa-solid fa-bars-staggered mr-1"></i>顺序刷题
+                            </button>
+                            <button onclick="setQuizMode('random20')" id="btn-mode-rand" class="px-3 py-1.5 rounded-lg bg-paperDark text-ink hover:bg-indigoTcm hover:text-white font-medium transition">
+                                <i class="fa-solid fa-dice mr-1"></i>随机组卷 (20题)
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-inkMuted">已答: <strong id="quiz-answered-num" class="text-indigoTcm">0</strong></span>
+                            <span class="text-inkMuted">正确: <strong id="quiz-correct-num" class="text-jade">0</strong></span>
+                            <button onclick="clearWrongBook()" id="btn-clear-wrong" class="hidden text-xs px-2.5 py-1 rounded bg-cinnabarLight text-cinnabar hover:bg-cinnabar hover:text-white transition">清空错题本</button>
+                            <button onclick="resetQuizProgress()" class="text-xs text-cinnabar hover:underline">重置记录</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 题目列表容器 -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ================= 视图 4：病例分析演练区 (6例) ================= -->
+        <section id="view-cases" class="view-section hidden animate-fade-in">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-5 bg-indigoTcm/5 border border-indigoTcm/15 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-full bg-indigoTcm text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-serif font-bold text-indigoTcm text-base sm:text-lg">辨证论治实战演练（6 例经典病案）</h2>
+                        <p class="text-xs sm:text-sm text-inkMuted mt-1 leading-relaxed">先独立完成“病名诊断 → 辨证分型 → 证候分析 → 治法 → 代表方剂”的思考，再点击按钮核对标准答案。</p>
+                    </div>
+                </div>
+                <div id="cases-container" class="space-y-5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 移动端进度弹窗 -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) toggleStatsModal()">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-serif font-bold text-indigoTcm text-lg">我的学习进度</h3>
+                <button onclick="toggleStatsModal()" class="text-inkMuted hover:text-ink"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>闪卡掌握进度</span>
+                        <span id="modal-fc-progress" class="font-bold text-jade">0/45</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-paperDark rounded-full overflow-hidden">
+                        <div id="modal-fc-bar" class="h-full bg-jade transition-all" style="width:0%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>单选答题正确率</span>
+                        <span id="modal-quiz-acc" class="font-bold text-cinnabar">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-paperDark rounded-full overflow-hidden">
+                        <div id="modal-quiz-bar" class="h-full bg-cinnabar transition-all" style="width:0%"></div>
+                    </div>
+                </div>
+                <p class="text-xs text-inkMuted pt-2 border-t border-paperDark">所有学习进度、答题记录及错题本均已自动保存在本地浏览器。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-paper px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
+
+    <footer class="bg-paperDark border-t border-paperDark py-5 mt-10 text-center text-xs text-inkMuted">
+        <p class="font-serif text-indigoTcm font-bold mb-1">中医内科学大作战 · 期末通关宝典</p>
+        <p>总论/肺系/心脑系/脾胃系 · 45闪卡 · 85道单选题 · 6大经典病例</p>
+    </footer>
+
+    <script>
+        // ============================================================
+        // 1. 知识点库（总论 + 肺系8 + 心脑系11 + 脾胃系9）
+        // ============================================================
+        const knowledgeData = [
+            {
+                id: 'gen-1', chapter: 'general', chapterName: '总论', title: '病因病机核心概要',
+                concept: '阐述外感六淫、疠气、内伤七情、饮食劳逸及痰饮瘀血等病因与脏腑气血津液病机。',
+                pathogenesis: '邪正盛衰决定虚实，阴阳失调决定寒热，气血津液失常贯穿内科疾病始终。',
+                principle: '审证求因，审因论治，“正气存内，邪不可干”。',
+                syndromes: [
+                    { name: '外感六淫', symptom: '风、寒、暑、湿、燥、火（疠气为传染疫病之因）。', method: '祛邪为要', formula: '疏散/温散/清解', herbs: '风为百病之长，湿性重浊黏滞' },
+                    { name: '内生五邪', symptom: '内风、内寒、内湿、内燥、内火。', method: '调理脏腑', formula: '熄风/温里/化湿', herbs: '与肝、脾、肾、肺功能失调密切相关' },
+                    { name: '病理产物', symptom: '痰饮（百病之母）、瘀血（痛有定处、舌紫暗）。', method: '豁痰/活血', formula: '二陈汤/血府逐瘀汤', herbs: '既为病理产物，又为继发致病因素' }
+                ]
+            },
+            {
+                id: 'gen-2', chapter: 'general', chapterName: '总论', title: '辨证论治原则',
+                concept: '中医内科学认识与治疗疾病的核心思维方式，强调整体观念与动态辨证。',
+                pathogenesis: '辨病与辨证相结合，首分外感与内伤，次辨阴阳、表里、寒热、虚实。',
+                principle: '治病求本、扶正祛邪、调整阴阳、三因制宜。',
+                syndromes: [
+                    { name: '正治(逆治)', symptom: '疾病本质与现象相一致。', method: '逆其证候性质', formula: '寒者热之、热者寒之', herbs: '虚则补之、实则泻之' },
+                    { name: '反治(从治)', symptom: '疾病本质与现象相矛盾（真假寒热/虚实）。', method: '顺从假象而治', formula: '热因热用、寒因寒用', herbs: '塞因塞用、通因通用' },
+                    { name: '标本缓急', symptom: '急则治其标，缓则治其本，标本兼治。', method: '分清主次', formula: '大出血先止血治标', herbs: '如水肿喘满先利水，后补脾肾' }
+                ]
+            },
+            {
+                id: 'gen-3', chapter: 'general', chapterName: '总论', title: '治则治法（八法）与医史精华',
+                concept: '涵盖汗、吐、下、和、温、清、消、补八大治法及重要经典著作。',
+                pathogenesis: '根据病位深浅、邪正强弱选择相应治法。',
+                principle: '有是证用是法，方随法立，药随方配。',
+                syndromes: [
+                    { name: '《黄帝内经》/《伤寒杂病论》', symptom: '内经奠定理论基础；伤寒确立辨证论治原则。', method: '经典基石', formula: '六经/脏腑辨证', herbs: '《诸病源候论》为首部病因证候专著' },
+                    { name: '金元四大家', symptom: '刘完素(寒凉)、张从正(攻下)、李东垣(补土)、朱丹溪(滋阴)。', method: '各立学派', formula: '李东垣《脾胃论》', herbs: '王清任《医林改错》活血五逐瘀汤' },
+                    { name: '唐宗海《血证论》', symptom: '清代血证专著，系统阐述瘀血与出血关系。', method: '治血四法', formula: '止血、消瘀、宁血、补血', herbs: '临床治疗血证必背' }
+                ]
+            },
+            // 肺系 8 病
+            {
+                id: 'lung-1', chapter: 'lung', chapterName: '肺系病证', title: '感冒',
+                concept: '感受触冒风邪，邪犯卫表，以鼻塞、流涕、喷嚏、咳嗽、恶寒发热为主症。',
+                pathogenesis: '外邪袭表，卫表不和，肺气失宣。',
+                principle: '解表达邪。',
+                syndromes: [
+                    { name: '风寒束表证', symptom: '恶寒重发热轻，无汗，头痛肢痛，流清涕，苔薄白，脉浮紧。', method: '辛温解表', formula: '荆防达表汤 / 荆防败毒散', herbs: '荆芥、防风、苏叶、白芷' },
+                    { name: '风热犯表证', symptom: '身热较著微恶风，咽喉肿痛，鼻流浊涕，舌尖红，脉浮数。', method: '辛凉解表', formula: '银翘散 / 葱豉桔梗汤', herbs: '金银花、连翘、薄荷、牛蒡子' },
+                    { name: '暑湿伤表证', symptom: '身热微恶风，汗少肢酸重，头昏重胀痛，心烦，苔黄腻。', method: '清暑祛湿解表', formula: '新加香薷饮', herbs: '香薷、银花、连翘、扁豆花' },
+                    { name: '气虚感冒', symptom: '恶寒较甚，身倦乏力，咳嗽无力，舌淡，脉浮无力。', method: '益气解表', formula: '参苏饮', herbs: '人参、苏叶、葛根、前胡' },
+                    { name: '阴虚感冒', symptom: '身热微恶风寒，少汗，心烦口干，干咳少痰，舌红少苔。', method: '滋阴解表', formula: '加减葳蕤汤', herbs: '玉竹、白薇、葱白、豆豉' }
+                ]
+            },
+            {
+                id: 'lung-2', chapter: 'lung', chapterName: '肺系病证', title: '咳嗽',
+                concept: '肺失宣降，肺气上逆作声，咯吐痰液。',
+                pathogenesis: '邪犯于肺，肺气上逆；分外感（实）与内伤（本虚标实）。',
+                principle: '外感祛邪利肺；内伤祛邪止咳、扶正补虚。',
+                syndromes: [
+                    { name: '风寒袭肺证', symptom: '咳嗽声重，咽痒，咳痰稀薄色白，苔薄白，脉浮紧。', method: '疏风散寒，宣肺止咳', formula: '三拗汤合止嗽散', herbs: '麻黄、杏仁、紫菀、百部' },
+                    { name: '风热犯肺证', symptom: '咳嗽频剧，痰黏稠黄，咽痛口渴，苔薄黄，脉浮数。', method: '疏风清热，宣肺止咳', formula: '桑菊饮', herbs: '桑叶、菊花、杏仁、连翘' },
+                    { name: '风燥伤肺证', symptom: '干咳连声作呛，喉痒咽干，无痰或痰少黏，唇鼻干燥。', method: '疏风清肺，润燥止咳', formula: '桑杏汤', herbs: '桑叶、杏仁、沙参、象贝母' },
+                    { name: '痰湿蕴肺证', symptom: '咳声重浊，痰多黏腻成块，晨起或食后加重，苔白腻。', method: '燥湿化痰，理气止咳', formula: '二陈平胃散合三子养亲汤', herbs: '半夏、陈皮、苍术、苏子' },
+                    { name: '痰热郁肺证', symptom: '气息粗促，痰多质黏稠黄，胸胁胀满，苔黄腻，脉滑数。', method: '清热肃肺，豁痰止咳', formula: '清金化痰汤', herbs: '黄芩、栀子、知母、桑白皮' },
+                    { name: '肝火犯肺证', symptom: '咳逆阵作，面赤咽干口苦，随情绪波动，脉弦数。', method: '清肺泻肝，顺气降火', formula: '黛蛤散合加减泻白散', herbs: '青黛、海蛤壳、桑白皮、地骨皮' },
+                    { name: '肺阴亏耗证', symptom: '干咳声短，痰少黏白或带血丝，午后颧红盗汗，舌红少苔。', method: '滋阴润肺，化痰止咳', formula: '沙参麦冬汤', herbs: '沙参、麦冬、玉竹、天花粉' }
+                ]
+            },
+            {
+                id: 'lung-3', chapter: 'lung', chapterName: '肺系病证', title: '哮病',
+                concept: '宿痰伏肺，遇诱因引触，以致发作性痰鸣气喘疾患。',
+                pathogenesis: '宿痰伏肺（夙根），痰阻气道，肺失肃降。',
+                principle: '“发时治标，平时治本”。',
+                syndromes: [
+                    { name: '冷哮证(发作)', symptom: '喉中哮鸣如水鸡声，呼吸急促，胸膈满闷如塞，脉浮紧。', method: '宣肺散寒，化痰平喘', formula: '射干麻黄汤 / 小青龙汤', herbs: '射干、麻黄、细辛、五味子' },
+                    { name: '热哮证(发作)', symptom: '喉中痰鸣如吼，气粗息涌，痰黄黏稠，面赤，苔黄腻。', method: '清热宣肺，化痰定喘', formula: '定喘汤', herbs: '麻黄、白果、苏子、黄芩' },
+                    { name: '风痰哮证(发作)', symptom: '痰涎壅盛，声如拽锯，但坐不得卧，舌苔厚浊。', method: '祛风涤痰，降气平喘', formula: '三子养亲汤', herbs: '紫苏子、白芥子、莱菔子' },
+                    { name: '肺脾气虚证(缓解)', symptom: '气短声低，痰多质稀，自汗恶风，易感冒。', method: '健脾益气，补土生金', formula: '六君子汤', herbs: '党参、白术、茯苓、陈皮、半夏' },
+                    { name: '肺肾两虚证(缓解)', symptom: '短气息促，动则为甚，吸气不利，腰膝酸软。', method: '补肺益肾', formula: '生脉地黄汤合金水六君煎', herbs: '熟地、山药、人参、五味子' }
+                ]
+            },
+            {
+                id: 'lung-4', chapter: 'lung', chapterName: '肺系病证', title: '喘证',
+                concept: '呼吸困难，甚则张口抬肩，鼻翼煽动，不能平卧。',
+                pathogenesis: '实喘在肺（肺失宣降）；虚喘在肺肾（肾失摄纳）。',
+                principle: '实喘治肺，祛邪利气；虚喘治肺肾，培补摄纳。',
+                syndromes: [
+                    { name: '风寒壅肺证(实)', symptom: '喘息咳逆，胸胀闷，痰多稀薄带泡沫，恶寒无汗。', method: '宣肺散寒', formula: '麻黄汤合华盖散', herbs: '麻黄、桂枝、杏仁、苏子' },
+                    { name: '表寒肺热证(实)', symptom: '喘逆上气，鼻煽，痰稠，形寒身热，烦闷。', method: '解表清里，化痰平喘', formula: '麻杏石甘汤', herbs: '麻黄、杏仁、石膏、甘草' },
+                    { name: '痰热郁肺证(实)', symptom: '喘咳气涌，胸胀痛，痰多质黏色黄或夹血，脉滑数。', method: '清热化痰，宣肺平喘', formula: '桑白皮汤', herbs: '桑白皮、黄芩、黄连、贝母' },
+                    { name: '肺气郁痹证(实)', symptom: '情志刺激诱发，呼吸短促，咽中如窒。', method: '开郁降气平喘', formula: '五磨饮子', herbs: '沉香、乌药、槟榔、枳实' },
+                    { name: '肺气虚耗证(虚)', symptom: '喘促短气，气怯声低，自汗畏风，极易感冒。', method: '补肺益气养阴', formula: '生脉散合补肺汤', herbs: '人参、黄芪、五味子、熟地' },
+                    { name: '肾虚不纳证(虚)', symptom: '喘促日久，动则喘甚，呼多吸少，气不得续，肢冷。', method: '补肾纳气', formula: '金匮肾气丸合参蛤散', herbs: '熟地、附子、肉桂、蛤蚧' }
+                ]
+            },
+            {
+                id: 'lung-5', chapter: 'lung', chapterName: '肺系病证', title: '肺痈',
+                concept: '肺叶生疮形成脓疡，以发热、咳嗽、胸痛、咯腥臭脓血痰为特征。',
+                pathogenesis: '邪热郁肺，痰瘀互结，蕴酿成痈，血败肉腐。',
+                principle: '清热解毒，化瘀排脓。',
+                syndromes: [
+                    { name: '初期', symptom: '恶寒发热，咳嗽，咯白色黏痰，胸痛。', method: '疏风散热，清肺化痰', formula: '银翘散', herbs: '银花、连翘、芦根、桔梗' },
+                    { name: '成痈期', symptom: '壮热振寒，汗出烦躁，胸满痛，咳黄绿色腥浊痰。', method: '清肺解毒，化瘀消痈', formula: '千金苇茎汤合如金解毒散', herbs: '苇茎、薏苡仁、冬瓜仁、桃仁' },
+                    { name: '溃脓期', symptom: '突然咯吐大量腥臭脓痰，或脓血相兼如米粥状。', method: '排脓解毒', formula: '加味桔梗汤', herbs: '桔梗、甘草、贝母、白及' },
+                    { name: '恢复期', symptom: '身热渐退，脓痰减少，气短神疲，自汗盗汗。', method: '清养补肺', formula: '沙参清肺汤', herbs: '北沙参、麦冬、黄芪、桔梗' }
+                ]
+            },
+            {
+                id: 'lung-6', chapter: 'lung', chapterName: '肺系病证', title: '肺痨',
+                concept: '具有传染性的慢性虚弱疾患，以咳嗽、咯血、潮热、盗汗、消瘦为特征。',
+                pathogenesis: '感染“痨虫”，正气虚弱，病理以阴虚为主。',
+                principle: '补虚培元，治痨杀虫。',
+                syndromes: [
+                    { name: '肺阴亏损证', symptom: '干咳短促，痰中带血丝，胸隐痛，手足心热，舌红。', method: '滋阴润肺', formula: '月华丸', herbs: '沙参、麦冬、天冬、百部、阿胶' },
+                    { name: '虚火灼肺证', symptom: '呛咳气急，咯血鲜红，骨蒸潮热，颧红盗汗。', method: '滋阴降火', formula: '百合固金汤合秦艽鳖甲散', herbs: '百合、熟地、玄参、秦艽、鳖甲' },
+                    { name: '气阴耗伤证', symptom: '咳嗽无力，气短声低，自汗盗汗，纳呆便溏。', method: '益气养阴', formula: '保真汤 / 参苓白术散', herbs: '人参、黄芪、白术、麦冬' },
+                    { name: '阴阳两虚证', symptom: '咳喘少气，形寒肢冷，五更泄泻，浮肿遗精。', method: '滋阴补阳', formula: '补天大造丸', herbs: '人参、熟地、龟甲、鹿角' }
+                ]
+            },
+            {
+                id: 'lung-7', chapter: 'lung', chapterName: '肺系病证', title: '肺胀',
+                concept: '多种慢性肺系疾患反复发作，导致肺气胀满不能敛降。',
+                pathogenesis: '肺脾肾虚损，痰浊、水饮、瘀血互结，本虚标实。',
+                principle: '祛邪与扶正共用，治标与治本兼顾。',
+                syndromes: [
+                    { name: '痰浊壅肺证', symptom: '胸部膨满，憋闷如塞，喘咳痰多白黏，苔白腻。', method: '化痰降气，健脾益肺', formula: '苏子降气汤合三子养亲汤', herbs: '苏子、半夏、厚朴、白芥子' },
+                    { name: '痰热郁肺证', symptom: '喘息气粗，胸满烦躁，目胀睛突，痰黄黏稠。', method: '清肺化痰，降逆平喘', formula: '越婢加半夏汤 / 桑白皮汤', herbs: '麻黄、石膏、半夏、桑白皮' },
+                    { name: '痰蒙神窍证', symptom: '神志恍惚，谵妄，嗜睡昏迷，撮空理线，抽搐。', method: '涤痰开窍，熄风止痉', formula: '涤痰汤', herbs: '胆南星、石菖蒲、苏合香丸' },
+                    { name: '阳虚水泛证', symptom: '心悸喘咳，面浮下肢肿，甚则一身悉肿，舌胖淡紫。', method: '温肾健脾，化饮利水', formula: '真武汤合五苓散', herbs: '附子、白术、茯苓、桂枝、泽泻' }
+                ]
+            },
+            {
+                id: 'lung-8', chapter: 'lung', chapterName: '肺系病证', title: '肺痿',
+                concept: '肺叶痿弱不用，以咳吐浊唾涎沫为主症的慢性虚损疾患。',
+                pathogenesis: '肺脏虚热或虚冷，津液耗伤，肺失濡养。',
+                principle: '补肺生津。',
+                syndromes: [
+                    { name: '虚热证', symptom: '咳吐浊唾涎沫，质较黏稠，咳声不扬，口渴咽燥，舌红干。', method: '滋阴清热，润肺生津', formula: '麦门冬汤合清燥救肺汤', herbs: '麦冬、半夏、人参、石膏、阿胶' },
+                    { name: '虚寒证', symptom: '咯吐清稀涎沫量多，不渴，短气头眩，形寒，舌淡。', method: '温肺益气', formula: '甘草干姜汤', herbs: '炙甘草、干姜' }
+                ]
+            },
+            // 心脑系 11 病
+            {
+                id: 'heart-1', chapter: 'heart', chapterName: '心脑系病证', title: '心悸',
+                concept: '自觉心中悸动、惊惕不安，甚则不能自主，分惊悸与怔忡。',
+                pathogenesis: '气血阴阳亏虚心失所养，或痰饮瘀血阻滞心脉。',
+                principle: '虚者补之，实者泻之，兼以安神定悸。',
+                syndromes: [
+                    { name: '心虚胆怯证', symptom: '善惊易恐，坐卧不安，少寐多梦易惊醒。', method: '镇惊定志，养心安神', formula: '安神定志丸', herbs: '人参、茯神、远志、龙齿' },
+                    { name: '心血不足证', symptom: '心悸气短，头晕目眩，失眠健忘，面色无华，脉细弱。', method: '补血养心，益气安神', formula: '归脾汤', herbs: '人参、黄芪、当归、龙眼肉、酸枣仁' },
+                    { name: '阴虚火旺证', symptom: '心悸易惊，五心烦热，盗汗，舌红少津。', method: '滋阴清火，养心安神', formula: '天王补心丹合朱砂安神丸', herbs: '生地、玄参、麦冬、黄连、朱砂' },
+                    { name: '心阳不振证', symptom: '心悸胸闷，动则尤甚，面色苍白，形寒肢冷。', method: '温补心阳，安神定悸', formula: '桂枝甘草龙骨牡蛎汤合参附汤', herbs: '桂枝、龙骨、牡蛎、附子' },
+                    { name: '水饮凌心证', symptom: '心悸眩晕，胸闷痞满，渴不欲饮，下肢浮肿，苔滑。', method: '振奋心阳，化气行水', formula: '苓桂术甘汤', herbs: '茯苓、桂枝、白术、炙甘草' },
+                    { name: '瘀阻心脉证', symptom: '心痛如针刺，唇甲青紫，舌紫暗有瘀斑。', method: '活血化瘀，理气通络', formula: '桃仁红花煎', herbs: '桃仁、红花、川芎、丹参' },
+                    { name: '痰火扰心证', symptom: '心悸受惊易作，胸闷烦躁，口干苦，苔黄腻。', method: '清热化痰，宁心安神', formula: '黄连温胆汤', herbs: '黄连、半夏、陈皮、竹茹、枳实' }
+                ]
+            },
+            {
+                id: 'heart-2', chapter: 'heart', chapterName: '心脑系病证', title: '胸痹',
+                concept: '胸部闷痛，甚则胸痛彻背，喘息不得卧。',
+                pathogenesis: '心脉痹阻，本虚（气血阴阳亏虚）标实（寒凝、血瘀、痰浊、气滞）。',
+                principle: '急则治其标，缓则治其本。',
+                syndromes: [
+                    { name: '心血瘀阻证', symptom: '心胸疼痛如刺如绞，痛有定处，入夜为甚，舌紫暗。', method: '活血化瘀，通脉止痛', formula: '血府逐瘀汤', herbs: '桃仁、红花、当归、川芎、柴胡' },
+                    { name: '气滞心胸证', symptom: '心胸满闷隐痛，时欲太息，情志不遂诱发。', method: '疏肝理气，活血通络', formula: '柴胡疏肝散', herbs: '柴胡、陈皮、川芎、香附、枳壳' },
+                    { name: '痰浊闭阻证', symptom: '胸闷重而心痛微，痰多气短，形体肥胖，阴雨易发。', method: '通阳泄浊，豁痰宣痹', formula: '瓜蒌薤白半夏汤合涤痰汤', herbs: '瓜蒌、薤白、半夏、胆南星' },
+                    { name: '寒凝心脉证', symptom: '猝然心痛如绞，心痛彻背，遇冷发作，形寒肢冷。', method: '辛温散寒，宣通心阳', formula: '枳实薤白桂枝汤合当归四逆汤', herbs: '枳实、薤白、桂枝、当归、细辛' },
+                    { name: '气阴两虚证', symptom: '心胸隐痛时作，心悸气短，动则益甚，倦怠懒言。', method: '益气养阴，活血通脉', formula: '生脉散合人参养荣汤', herbs: '人参、麦冬、五味子、黄芪' },
+                    { name: '心肾阴虚证', symptom: '心痛憋闷，盗汗虚烦，腰膝酸软，舌红少津。', method: '滋阴清火，养心和络', formula: '天王补心丹合炙甘草汤', herbs: '生地、麦冬、炙甘草、阿胶' },
+                    { name: '心肾阳虚证', symptom: '心悸而痛，自汗怯寒，四肢欠温，水肿。', method: '温补阳气，振奋心阳', formula: '参附汤合右归饮', herbs: '人参、附子、肉桂、熟地' }
+                ]
+            },
+            {
+                id: 'heart-3', chapter: 'heart', chapterName: '心脑系病证', title: '不寐',
+                concept: '经常不能获得正常睡眠，入睡困难、易醒、早醒或彻夜不寐。',
+                pathogenesis: '阳盛阴衰，阴阳失交，病位在心。',
+                principle: '补虚泻实，调整脏腑阴阳。',
+                syndromes: [
+                    { name: '肝火扰心证', symptom: '不寐多梦，急躁易怒，目赤耳鸣，口干苦，脉弦数。', method: '疏肝泻火，镇心安神', formula: '龙胆泻肝汤', herbs: '龙胆草、黄芩、栀子、柴胡' },
+                    { name: '痰热扰心证', symptom: '心烦不寐，胸闷脘痞，泛恶嗳气，苔黄腻。', method: '清化痰热，和中安神', formula: '黄连温胆汤', herbs: '黄连、半夏、竹茹、枳实' },
+                    { name: '心脾两虚证', symptom: '不易入睡，多梦易醒，心悸健忘，神疲食少。', method: '补益心脾，养血安神', formula: '归脾汤', herbs: '人参、黄芪、龙眼肉、酸枣仁' },
+                    { name: '心肾不交证', symptom: '心烦不寐，腰膝酸软，潮热盗汗，五心烦热。', method: '滋阴降火，交通心肾', formula: '六味地黄丸合交泰丸', herbs: '熟地、山药、黄连、肉桂' },
+                    { name: '心胆气虚证', symptom: '虚烦不寐，触事易惊，终日惕惕，胆怯心悸。', method: '益气镇惊，安神定志', formula: '安神定志丸合酸枣仁汤', herbs: '人参、茯神、远志、酸枣仁' }
+                ]
+            },
+            {
+                id: 'heart-4', chapter: 'heart', chapterName: '心脑系病证', title: '癫狂',
+                concept: '癫以精神抑郁、沉默痴呆、静而多喜为特征；狂以狂躁不安、骂詈毁物、动而多怒为特征。',
+                pathogenesis: '痰气郁结蒙蔽神窍（癫）；痰火上扰心神失守（狂）。',
+                principle: '癫证理气解郁化痰；狂证清肝泻火涤痰。',
+                syndromes: [
+                    { name: '癫证·痰气郁结', symptom: '表情淡漠，沉默痴呆，喃喃自语，苔腻脉弦滑。', method: '理气解郁，化痰醒神', formula: '逍遥散合顺气导痰汤', herbs: '柴胡、半夏、茯苓、胆南星' },
+                    { name: '狂证·痰火扰神', symptom: '狂躁不安，打人毁物，不避亲疏，面红目赤。', method: '清心泻火，涤痰醒神', formula: '生铁落饮', herbs: '生铁落、胆南星、贝母、连翘' }
+                ]
+            },
+            {
+                id: 'heart-5', chapter: 'heart', chapterName: '心脑系病证', title: '痫病',
+                concept: '发作性神志异常，突然仆倒、不省人事、口吐涎沫、四肢抽搐、口中怪叫。',
+                pathogenesis: '痰浊阻滞，气机逆乱，风阳内动，蒙蔽清窍。',
+                principle: '发作期开窍熄风；休止期豁痰健脾补肾。',
+                syndromes: [
+                    { name: '风痰闭阻证', symptom: '突然昏倒，抽搐吐涎，或有尖叫，苔白腻。', method: '涤痰熄风，开窍定痫', formula: '定痫丸', herbs: '天麻、全蝎、僵蚕、胆南星' },
+                    { name: '痰火扰神证', symptom: '发作抽搐吼叫，平时急躁易怒，舌红苔黄腻。', method: '清热泻火，化痰开窍', formula: '龙胆泻肝汤合涤痰汤', herbs: '龙胆草、黄芩、竹茹、枳实' },
+                    { name: '瘀阻脑络证', symptom: '痛有定处，单侧肢体抽搐，舌紫暗有瘀斑。', method: '活血化瘀，熄风通络', formula: '通窍活血汤', herbs: '赤芍、川芎、桃仁、红花、麝香' }
+                ]
+            },
+            {
+                id: 'heart-6', chapter: 'heart', chapterName: '心脑系病证', title: '痴呆',
+                concept: '髓减脑消，神机失用，表现为呆傻愚笨，智能低下，善忘。',
+                pathogenesis: '本虚（肾精亏虚、脾胃虚弱）标实（痰浊、瘀血）。',
+                principle: '补虚填精，化痰开窍，活血通络。',
+                syndromes: [
+                    { name: '髓海不足证', symptom: '智能减退，动作迟缓，头晕耳鸣，腰酸骨软。', method: '补肾益髓，填精养神', formula: '七福饮', herbs: '人参、熟地、当归、远志' },
+                    { name: '脾肾两虚证', symptom: '表情呆滞，纳呆食少，四肢不温，便溏。', method: '补肾健脾，益气生精', formula: '还少丹', herbs: '熟地、肉苁蓉、巴戟天、远志' },
+                    { name: '痰浊蒙窍证', symptom: '智力衰退，哭笑无常，头重如裹，苔腻脉滑。', method: '豁痰开窍，健脾化浊', formula: '洗心汤', herbs: '半夏、陈皮、茯神、石菖蒲' }
+                ]
+            },
+            {
+                id: 'heart-7', chapter: 'heart', chapterName: '心脑系病证', title: '中风',
+                concept: '猝然昏仆、不省人事、半身不遂、口眼歪斜、语言不利；分中经络与中脏腑。',
+                pathogenesis: '肝肾阴虚为本，风火痰瘀上扰清空、窜犯经络为标。',
+                principle: '中经络平肝熄风化痰；中脏腑闭证开窍、脱证固脱。',
+                syndromes: [
+                    { name: '风痰入络(经络)', symptom: '手足麻木，突发口眼歪斜，半身不遂，苔白腻。', method: '祛风化痰通络', formula: '真方白丸子', herbs: '半夏、南星、白附子、全蝎' },
+                    { name: '风阳上扰(经络)', symptom: '平素头晕耳鸣，突发半身不遂，脉弦滑。', method: '平肝潜阳，活血通络', formula: '天麻钩藤饮', herbs: '天麻、钩藤、石决明、牛膝' },
+                    { name: '阴虚风动(经络)', symptom: '腰酸耳鸣，舌强语謇，半身不遂，舌红。', method: '育阴潜阳，镇肝熄风', formula: '镇肝熄风汤', herbs: '牛膝、代赭石、龙骨、牡蛎、龟甲' },
+                    { name: '阳闭证(脏腑)', symptom: '昏仆不省人事，牙关紧闭，两手握固，面赤气粗。', method: '辛凉开窍，清肝熄风', formula: '羚角钩藤汤+安宫牛黄丸', herbs: '安宫牛黄丸、羚羊角、钩藤' },
+                    { name: '脱证(脏腑)', symptom: '目合口张，手撒肢冷，汗多，二便自遗，脉微欲绝。', method: '回阳救阴，益气固脱', formula: '参附汤合生脉散', herbs: '人参、附子、麦冬、五味子' }
+                ]
+            },
+            {
+                id: 'heart-8', chapter: 'heart', chapterName: '心脑系病证', title: '头痛',
+                concept: '以头部疼痛为主要临床表现的病证。',
+                pathogenesis: '外感六淫邪阻清空；内伤肝阳、痰浊、瘀血阻络或髓海失养。',
+                principle: '外感祛邪活络；内伤平肝化痰活血补虚。',
+                syndromes: [
+                    { name: '风寒头痛', symptom: '头痛连及项背，拘急收紧，恶风畏寒，苔薄白。', method: '疏散风寒止痛', formula: '川芎茶调散', herbs: '川芎、白芷、羌活、细辛、防风' },
+                    { name: '风热头痛', symptom: '头胀如裂，发热恶风，面红目赤，脉浮数。', method: '疏风清热和络', formula: '芎芷石膏汤', herbs: '川芎、白芷、石膏、菊花' },
+                    { name: '风湿头痛', symptom: '头痛如裹，肢体困重，胸闷纳呆，苔白腻。', method: '祛风胜湿通窍', formula: '羌活胜湿汤', herbs: '羌活、独活、藁本、蔓荆子' },
+                    { name: '肝阳头痛', symptom: '头昏胀痛两侧重，心烦易怒，脉弦有力。', method: '平肝潜阳熄风', formula: '天麻钩藤饮', herbs: '天麻、钩藤、石决明、黄芩' },
+                    { name: '痰浊头痛', symptom: '头痛昏蒙，胸脘满闷，纳呆呕恶，苔白腻。', method: '健脾燥湿，化痰降逆', formula: '半夏白术天麻汤', herbs: '半夏、白术、天麻、陈皮' },
+                    { name: '瘀血头痛', symptom: '经久不愈，痛处固定如锥刺，舌紫暗。', method: '活血化瘀，通窍止痛', formula: '通窍活血汤', herbs: '赤芍、川芎、桃仁、红花、麝香' }
+                ]
+            },
+            {
+                id: 'heart-9', chapter: 'heart', chapterName: '心脑系病证', title: '眩晕',
+                concept: '眼花（眩）与头晕旋转（晕）并见。',
+                pathogenesis: '风、火、痰、瘀、虚（无虚不作眩，无痰不作眩）。',
+                principle: '补虚泻实，调整阴阳。',
+                syndromes: [
+                    { name: '肝阳上亢证', symptom: '眩晕耳鸣，头目胀痛，口苦易怒，脉弦。', method: '平肝潜阳，清火熄风', formula: '天麻钩藤饮', herbs: '天麻、钩藤、石决明、桑寄生' },
+                    { name: '气血亏虚证', symptom: '动则加剧，劳累即发，面色觥白，心悸失眠。', method: '补益气血，调养心脾', formula: '归脾汤', herbs: '人参、黄芪、当归、龙眼肉' },
+                    { name: '肾精不足证', symptom: '眩晕日久，腰酸膝软，健忘耳鸣，两目干涩。', method: '滋养肝肾，益精填髓', formula: '左归丸(阴)/右归丸(阳)', herbs: '熟地、山茱萸、枸杞、鹿角胶' },
+                    { name: '痰湿中阻证', symptom: '头重昏蒙，视物旋转，呕吐痰涎，苔白腻。', method: '化痰祛湿，健脾和胃', formula: '半夏白术天麻汤', herbs: '半夏、白术、天麻、茯苓' }
+                ]
+            },
+            {
+                id: 'heart-10', chapter: 'heart', chapterName: '心脑系病证', title: '健忘',
+                concept: '记忆力减退，遇事善忘为主症。',
+                pathogenesis: '心脾不足，肾精亏虚，或痰浊瘀血阻络。',
+                principle: '补益心脾、填精益髓。',
+                syndromes: [
+                    { name: '心脾不足证', symptom: '健忘，失眠多梦，心悸神疲，食少纳呆。', method: '健脾养心，益气补血', formula: '归脾汤', herbs: '人参、黄芪、白术、酸枣仁' },
+                    { name: '肾精亏耗证', symptom: '健忘，腰膝酸软，头晕耳鸣，发白齿摇。', method: '滋补肾精，益髓健脑', formula: '六味地黄丸加减', herbs: '熟地、山药、山茱萸、远志' }
+                ]
+            },
+            {
+                id: 'heart-11', chapter: 'heart', chapterName: '心脑系病证', title: '多寐',
+                concept: '不分昼夜，时时欲睡，呼之即醒，醒后复睡。',
+                pathogenesis: '阳虚阴盛，或湿困脾阳，清阳不升，神明被蒙。',
+                principle: '祛湿醒脾、温阳益气。',
+                syndromes: [
+                    { name: '湿盛困脾证', symptom: '头目昏沉，肢体困重，胸闷食少，苔腻。', method: '燥湿健脾，醒神开窍', formula: '平胃散合二陈汤', herbs: '苍术、厚朴、陈皮、半夏、石菖蒲' },
+                    { name: '脾气虚弱证', symptom: '倦怠嗜卧，饭后尤甚，神疲懒言，面色萎黄。', method: '益气健脾，升阳醒神', formula: '六君子汤 / 补中益气汤', herbs: '黄芪、人参、白术、升麻、柴胡' },
+                    { name: '阳气虚衰证', symptom: '精神萎靡，形寒肢冷，多寐但睡，脉沉细无力。', method: '温补肾阳，振奋精神', formula: '附子理中汤 / 金匮肾气丸', herbs: '附子、干姜、人参、肉桂' }
+                ]
+            },
+            // 脾胃系 9 病
+            {
+                id: 'spleen-1', chapter: 'spleen', chapterName: '脾胃系病证', title: '胃痛',
+                concept: '上腹胃脘部近心窝处疼痛为主症。',
+                pathogenesis: '不通则痛（寒、食、气、湿热、瘀）；不荣则痛（虚寒、阴亏）。',
+                principle: '理气和胃止痛。',
+                syndromes: [
+                    { name: '寒邪客胃证', symptom: '胃痛暴作，恶寒喜暖，得温痛减，遇寒加重。', method: '温胃散寒，行气止痛', formula: '香苏散合良附丸', herbs: '高良姜、香附、紫苏、陈皮' },
+                    { name: '饮食伤胃证', symptom: '胀满拒按，嗳腐吞酸，吐后痛减，苔厚腻。', method: '消食导滞，和胃止痛', formula: '保和丸', herbs: '山楂、神曲、莱菔子、半夏' },
+                    { name: '肝气犯胃证', symptom: '胀痛连两胁，遇烦恼加重，嗳气矢气则舒，脉弦。', method: '疏肝解郁，理气止痛', formula: '柴胡疏肝散', herbs: '柴胡、陈皮、川芎、香附、枳壳' },
+                    { name: '湿热中阻证', symptom: '痛势急迫，脘闷灼热，口干苦，苔黄腻。', method: '清化湿热，理气和胃', formula: '清中汤', herbs: '黄连、栀子、半夏、草豆蔻' },
+                    { name: '瘀血停胃证', symptom: '痛如针刺刀割，痛有定处，舌紫暗。', method: '化瘀通络，理气和胃', formula: '失笑散合丹参饮', herbs: '五灵脂、蒲黄、丹参、砂仁' },
+                    { name: '胃阴亏耗证', symptom: '隐隐灼痛，似饥不欲食，口燥咽干，舌红少津。', method: '养阴益胃，和中止痛', formula: '一贯煎合芍药甘草汤', herbs: '北沙参、麦冬、生地、枸杞' },
+                    { name: '脾胃虚寒证', symptom: '隐痛绵绵，喜温喜按，空腹痛甚得食则缓。', method: '温中健脾，和胃止痛', formula: '黄芪建中汤', herbs: '黄芪、桂枝、白芍、饴糖' }
+                ]
+            },
+            {
+                id: 'spleen-2', chapter: 'spleen', chapterName: '脾胃系病证', title: '痞满',
+                concept: '自觉心下痞塞，胸膈胀满，触之无形，按之柔软，压之无痛。',
+                pathogenesis: '脾胃功能失调，升降失司，胃气壅塞。',
+                principle: '调理脾胃升降，行气除痞消满。',
+                syndromes: [
+                    { name: '饮食内停证', symptom: '痞闷而胀拒按，嗳腐吞酸，苔厚腻。', method: '消食和胃，行气消痞', formula: '保和丸', herbs: '山楂、神曲、莱菔子' },
+                    { name: '痰湿中阻证', symptom: '脘腹痞塞，身重困倦，呕恶纳呆，苔白厚腻。', method: '除湿化痰，理气和中', formula: '二陈平胃散', herbs: '半夏、陈皮、苍术、厚朴' },
+                    { name: '湿热阻胃证', symptom: '脘腹痞闷嘈杂，口干不欲饮，苔黄腻。', method: '清热化湿，和胃消痞', formula: '泻心汤合连朴饮', herbs: '黄连、厚朴、石菖蒲、栀子' },
+                    { name: '肝胃不和证', symptom: '胸胁胀满，心烦易怒，因情志加重。', method: '疏肝解郁，和胃消痞', formula: '越鞠丸合枳术丸', herbs: '香附、川芎、苍术、枳实、白术' },
+                    { name: '脾胃虚弱证', symptom: '满闷时轻时重，喜温喜按，纳呆便溏。', method: '补气健脾，升清降浊', formula: '补中益气汤', herbs: '黄芪、人参、白术、升麻、柴胡' }
+                ]
+            },
+            {
+                id: 'spleen-3', chapter: 'spleen', chapterName: '脾胃系病证', title: '呕吐',
+                concept: '胃失和降，气逆于上，迫使胃中之物从口吐出。',
+                pathogenesis: '胃失和降，胃气上逆。',
+                principle: '和胃降逆。',
+                syndromes: [
+                    { name: '外邪犯胃证', symptom: '突然呕吐，发热恶寒，头身痛，苔白腻。', method: '疏邪解表，化浊和中', formula: '藿香正气散', herbs: '藿香、苏叶、白芷、厚朴' },
+                    { name: '食滞内停证', symptom: '呕吐酸腐，吐后反快，大便秽臭。', method: '消食化滞，和胃降逆', formula: '保和丸', herbs: '山楂、神曲、莱菔子' },
+                    { name: '痰饮内阻证', symptom: '呕吐清水痰涎，头眩心悸，苔白腻。', method: '温中化饮，和胃降逆', formula: '小半夏汤合苓桂术甘汤', herbs: '半夏、生姜、茯苓、桂枝' },
+                    { name: '肝气犯胃证', symptom: '呕吐吞酸，嗳气频繁，胸胁胀痛，脉弦。', method: '疏肝理气，和胃降逆', formula: '四七汤', herbs: '半夏、厚朴、茯苓、苏叶' },
+                    { name: '脾胃气虚证', symptom: '食入难化，恶心呕吐，神疲乏力。', method: '健脾益气，和胃降逆', formula: '香砂六君子汤', herbs: '人参、白术、木香、砂仁' }
+                ]
+            },
+            {
+                id: 'spleen-4', chapter: 'spleen', chapterName: '脾胃系病证', title: '噎膈',
+                concept: '吞咽食物哽噎不顺，饮食难下，或纳而复出。',
+                pathogenesis: '痰气交阻，津亏血瘀，阻滞食道，胃气上逆。',
+                principle: '初起理气化痰消瘀；后期滋阴养血润燥。',
+                syndromes: [
+                    { name: '痰气交阻证', symptom: '吞咽梗阻，胸膈痞满，情志舒畅稍减轻。', method: '开郁，化痰，润燥', formula: '启膈散', herbs: '沙参、丹参、贝母、郁金' },
+                    { name: '津亏热结证', symptom: '食管干涩而痛，饮食不下，形瘦五心烦热。', method: '滋阴养血，润燥生津', formula: '沙参麦冬汤', herbs: '沙参、麦冬、玉竹、天花粉' },
+                    { name: '瘀血内结证', symptom: '食下复吐，呕如赤豆汁，胸膈刺痛固着不移。', method: '滋阴养血，破血行瘀', formula: '通幽汤', herbs: '生地、熟地、桃仁、红花' },
+                    { name: '气虚阳微证', symptom: '水饮不下，泛吐白沫，形寒面浮足肿。', method: '温补脾肾', formula: '补气运脾汤合右归丸', herbs: '人参、黄芪、附子、肉桂' }
+                ]
+            },
+            {
+                id: 'spleen-5', chapter: 'spleen', chapterName: '脾胃系病证', title: '呃逆',
+                concept: '胃气上逆动膈，喉间呃呃连声，声短而频，不能自止。',
+                pathogenesis: '胃气上逆动膈。',
+                principle: '理气和胃，降逆止呃。',
+                syndromes: [
+                    { name: '胃中寒冷证', symptom: '呃声沉缓有力，得热则减，遇寒更甚。', method: '温中散寒，降逆止呃', formula: '丁香散', herbs: '丁香、柿蒂、高良姜、甘草' },
+                    { name: '胃火上逆证', symptom: '呃声洪亮有力，口臭烦渴，喜冷饮，便秘。', method: '清胃泄热，降逆止呃', formula: '竹叶石膏汤', herbs: '竹叶、石膏、麦冬、半夏' },
+                    { name: '气机郁滞证', symptom: '呃逆连声，因情志诱发，胸胁满闷。', method: '顺气解郁，和胃降逆', formula: '五磨饮子', herbs: '沉香、乌药、槟榔、枳实' },
+                    { name: '脾胃阳虚证', symptom: '呃声低长无力，泛吐清水，手足不温。', method: '温补脾胃，止呃', formula: '理中丸加丁香柿蒂', herbs: '干姜、白术、丁香、柿蒂' }
+                ]
+            },
+            {
+                id: 'spleen-6', chapter: 'spleen', chapterName: '脾胃系病证', title: '腹痛',
+                concept: '胃脘以下、耻骨毛际以上部位发生疼痛。',
+                pathogenesis: '“不通则痛”与“不荣则痛”。',
+                principle: '以“通”字立法，辨虚实寒热。',
+                syndromes: [
+                    { name: '寒邪内阻证', symptom: '腹痛拘急，遇寒痛甚，得温痛减，肢冷。', method: '散寒温里，理气止痛', formula: '良附丸合正气天香散', herbs: '高良姜、香附、乌药、干姜' },
+                    { name: '湿热壅滞证', symptom: '腹痛拒按，烦渴便秘，潮热汗出，苔黄腻。', method: '泄热通腑，行气导滞', formula: '大承气汤', herbs: '大黄、芒硝、厚朴、枳实' },
+                    { name: '饮食积滞证', symptom: '胀满拒按，痛而欲泻，泻后痛减，苔厚腻。', method: '消食导滞，理气止痛', formula: '枳实导滞丸', herbs: '大黄、枳实、神曲、黄连' },
+                    { name: '肝郁气滞证', symptom: '腹痛胀闷痛无定处，连两胁，脉弦。', method: '疏肝解郁，理气止痛', formula: '柴胡疏肝散', herbs: '柴胡、香附、枳壳、芍药' },
+                    { name: '瘀血内停证', symptom: '腹痛如针刺，痛处固定，舌紫暗。', method: '活血化瘀，和络止痛', formula: '少腹逐瘀汤', herbs: '小茴香、干姜、延胡索、没药' },
+                    { name: '中虚脏寒证', symptom: '腹痛绵绵，喜温喜按，神疲纳呆便溏。', method: '温中补虚，缓急止痛', formula: '小建中汤', herbs: '饴糖、桂枝、白芍、炙甘草' }
+                ]
+            },
+            {
+                id: 'spleen-7', chapter: 'spleen', chapterName: '脾胃系病证', title: '泄泻',
+                concept: '排便次数增多，粪质稀溏，甚则泻出如水样。',
+                pathogenesis: '脾虚湿盛（核心病机）。',
+                principle: '运脾化湿。',
+                syndromes: [
+                    { name: '寒湿内盛(暴泻)', symptom: '泄泻清稀如水样，腹痛肠鸣，兼恶寒发热。', method: '芳香化湿，解表散寒', formula: '藿香正气散', herbs: '藿香、苏叶、白芷、厚朴' },
+                    { name: '湿热伤中(暴泻)', symptom: '泻下急迫，粪色黄褐臭秽，肛门灼热。', method: '清热燥湿，分利止泻', formula: '葛根芩连汤', herbs: '葛根、黄芩、黄连、炙甘草' },
+                    { name: '食滞肠胃(暴泻)', symptom: '粪臭如败卵，泻后痛减，嗳腐酸臭。', method: '消食导滞，和中止泻', formula: '保和丸', herbs: '山楂、神曲、莱菔子' },
+                    { name: '肝气乘脾(久泻)', symptom: '每因抑郁恼怒紧张而腹痛泄泻，胸胁胀闷。', method: '抑肝扶脾', formula: '痛泻要方', herbs: '白术、白芍、陈皮、防风' },
+                    { name: '脾胃虚弱(久泻)', symptom: '时溏时泻，完谷不化，饮食减少，面萎黄。', method: '健脾益气，化湿止泻', formula: '参苓白术散', herbs: '人参、茯苓、白术、山药、薏仁' },
+                    { name: '肾阳虚衰(久泻)', symptom: '黎明前脐腹作痛肠鸣即泻(五更泻)，形寒肢冷。', method: '温肾健脾，固涩止泻', formula: '四神丸', herbs: '补骨脂、吴茱萸、肉豆蔻、五味子' }
+                ]
+            },
+            {
+                id: 'spleen-8', chapter: 'spleen', chapterName: '脾胃系病证', title: '痢疾',
+                concept: '腹痛腹泻，里急后重，排赤白脓血便。',
+                pathogenesis: '邪滞肠中，气血壅滞，化为脓血。',
+                principle: '“行血则便脓自愈，调气则后重自除”。',
+                syndromes: [
+                    { name: '湿热痢', symptom: '里急后重，赤白脓血黏稠腥臭，肛门灼热。', method: '清肠化湿，调气和血', formula: '芍药汤', herbs: '白芍、当归、黄连、槟榔、木香' },
+                    { name: '疫毒痢', symptom: '起病急骤，痢下鲜紫脓血，壮热神昏惊厥。', method: '清热解毒，凉血除积', formula: '白头翁汤合芍药汤', herbs: '白头翁、黄连、黄柏、秦皮' },
+                    { name: '寒湿痢', symptom: '赤白黏冻白多赤少，口淡乏味，苔白腻。', method: '温中燥湿，调气和血', formula: '不换金正气散', herbs: '厚朴、藿香、苍术、陈皮' },
+                    { name: '阴虚痢', symptom: '日久不愈，脓血黏稠，脐下灼痛，虚坐努责。', method: '养阴和营，清肠化湿', formula: '黄连阿胶汤合驻车丸', herbs: '黄连、白芍、阿胶、当归' },
+                    { name: '休息痢', symptom: '下痢时发时止，迁延不愈，因饮食受凉复发。', method: '温中清肠，调气化滞', formula: '连理汤', herbs: '人参、白术、干姜、黄连' }
+                ]
+            },
+            {
+                id: 'spleen-9', chapter: 'spleen', chapterName: '脾胃系病证', title: '便秘',
+                concept: '大便排出困难，排便时间或间隔时间延长。',
+                pathogenesis: '大肠传导失常，分实秘（热/气/冷）与虚秘（气/血/阴/阳）。',
+                principle: '通下为基本大法，辨证施治。',
+                syndromes: [
+                    { name: '热秘(实)', symptom: '大便干结，口干口臭，面红心烦，苔黄燥。', method: '泻热导滞，润肠通便', formula: '麻子仁丸', herbs: '火麻仁、白芍、枳实、大黄' },
+                    { name: '气秘(实)', symptom: '欲便不得出，便而不爽，肠鸣矢气，胀痛。', method: '顺气导滞', formula: '六磨汤', herbs: '木香、乌药、沉香、大黄、槟榔' },
+                    { name: '冷秘(实)', symptom: '大便艰涩，腹痛拘急，手足不温，苔白腻。', method: '温里散寒，通便止痛', formula: '温脾汤合半硫丸', herbs: '人参、附子、干姜、大黄' },
+                    { name: '气虚秘(虚)', symptom: '大便不干硬，虽有便意但努挣汗出短气。', method: '益气润肠', formula: '黄芪汤', herbs: '黄芪、火麻仁、白蜜、陈皮' },
+                    { name: '血虚秘(虚)', symptom: '大便干结，面色无华，头晕心悸，唇淡。', method: '养血润燥', formula: '润肠丸', herbs: '当归、生地、火麻仁、桃仁' },
+                    { name: '阴虚秘(虚)', symptom: '如羊屎状，形瘦潮热盗汗，两颧红赤。', method: '滋阴通便', formula: '增液汤', herbs: '玄参、麦冬、生地黄' },
+                    { name: '阳虚秘(虚)', symptom: '排出困难，小便清长，四肢不温，腰膝酸冷。', method: '温阳通便', formula: '济川煎', herbs: '当归、牛膝、肉苁蓉、升麻' }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // 2. 45张高频闪卡 (肺15 + 心脑15 + 脾胃15)
+        // ============================================================
+        const flashcardsData = [
+            { id: 'fc1', ch: 'lung', chName: '肺系病证', disease: '感冒', syndrome: '风寒束表证', keywords: '恶寒重发热轻，无汗，鼻塞流清涕，脉浮紧', method: '辛温解表', formula: '荆防达表汤 / 荆防败毒散', herbs: '荆芥、防风、苏叶、白芷、葱白、生姜' },
+            { id: 'fc2', ch: 'lung', chName: '肺系病证', disease: '感冒', syndrome: '风热犯表证', keywords: '身热较著微恶风，咽喉肿痛，鼻流浊涕，脉浮数', method: '辛凉解表', formula: '银翘散 / 葱豉桔梗汤', herbs: '金银花、连翘、薄荷、牛蒡子、桔梗' },
+            { id: 'fc3', ch: 'lung', chName: '肺系病证', disease: '感冒', syndrome: '气虚感冒', keywords: '恶寒较甚，身倦乏力，咳嗽无力，脉浮无力', method: '益气解表', formula: '参苏饮', herbs: '人参、苏叶、葛根、前胡、半夏、茯苓' },
+            { id: 'fc4', ch: 'lung', chName: '肺系病证', disease: '咳嗽', syndrome: '风寒袭肺证', keywords: '咳嗽声重，咽痒，咳痰稀薄色白，苔薄白', method: '疏风散寒，宣肺止咳', formula: '三拗汤合止嗽散', herbs: '麻黄、杏仁、甘草、桔梗、荆芥、紫菀、百部' },
+            { id: 'fc5', ch: 'lung', chName: '肺系病证', disease: '咳嗽', syndrome: '风热犯肺证', keywords: '咳嗽频剧，痰黏稠黄，咽痛口渴，脉浮数', method: '疏风清热，宣肺止咳', formula: '桑菊饮', herbs: '桑叶、菊花、杏仁、连翘、薄荷、桔梗' },
+            { id: 'fc6', ch: 'lung', chName: '肺系病证', disease: '咳嗽', syndrome: '风燥伤肺证', keywords: '干咳连声作呛，喉痒咽干，无痰或痰少而黏', method: '疏风清肺，润燥止咳', formula: '桑杏汤', herbs: '桑叶、杏仁、沙参、象贝母、香豉' },
+            { id: 'fc7', ch: 'lung', chName: '肺系病证', disease: '咳嗽', syndrome: '痰湿蕴肺证', keywords: '咳嗽反复发作，咳声重浊，痰多黏腻成块，苔白腻', method: '燥湿化痰，理气止咳', formula: '二陈平胃散合三子养亲汤', herbs: '半夏、陈皮、茯苓、苍术、厚朴、苏子、白芥子' },
+            { id: 'fc8', ch: 'lung', chName: '肺系病证', disease: '咳嗽', syndrome: '肝火犯肺证', keywords: '咳逆阵作，咳时面赤，咽干口苦，随情绪波动', method: '清肺泻肝，顺气降火', formula: '黛蛤散合加减泻白散', herbs: '青黛、海蛤壳、桑白皮、地骨皮、黄芩' },
+            { id: 'fc9', ch: 'lung', chName: '肺系病证', disease: '哮病', syndrome: '冷哮证', keywords: '喉中哮鸣如水鸡声，胸膈满闷如塞，痰少咯吐不爽', method: '宣肺散寒，化痰平喘', formula: '射干麻黄汤 / 小青龙汤', herbs: '射干、麻黄、细辛、紫菀、款冬花、五味子' },
+            { id: 'fc10', ch: 'lung', chName: '肺系病证', disease: '哮病', syndrome: '热哮证', keywords: '喉中痰鸣如吼，气粗息涌，痰黄黏稠，面赤', method: '清热宣肺，化痰定喘', formula: '定喘汤', herbs: '麻黄、白果、苏子、黄芩、桑白皮、杏仁' },
+            { id: 'fc11', ch: 'lung', chName: '肺系病证', disease: '喘证', syndrome: '表寒肺热证', keywords: '喘逆上气，鼻煽，痰稠，形寒身热，烦闷', method: '解表清里，化痰平喘', formula: '麻杏石甘汤', herbs: '麻黄、杏仁、石膏、甘草' },
+            { id: 'fc12', ch: 'lung', chName: '肺系病证', disease: '喘证', syndrome: '肾虚不纳证', keywords: '喘促日久，动则喘甚，呼多吸少，气不得续', method: '补肾纳气', formula: '金匮肾气丸合参蛤散', herbs: '熟地、山药、山茱萸、附子、肉桂、人参、蛤蚧' },
+            { id: 'fc13', ch: 'lung', chName: '肺系病证', disease: '肺痈', syndrome: '成痈期', keywords: '壮热振寒，胸满作痛，咳吐黄绿色浊痰，有腥味', method: '清肺解毒，化瘀消痈', formula: '千金苇茎汤合如金解毒散', herbs: '苇茎、薏苡仁、冬瓜仁、桃仁、桔梗、黄芩' },
+            { id: 'fc14', ch: 'lung', chName: '肺系病证', disease: '肺痨', syndrome: '虚火灼肺证', keywords: '呛咳气急，咯血鲜红，骨蒸潮热，颧红盗汗', method: '滋阴降火', formula: '百合固金汤合秦艽鳖甲散', herbs: '百合、熟地、生地、麦冬、玄参、秦艽、鳖甲' },
+            { id: 'fc15', ch: 'lung', chName: '肺系病证', disease: '肺胀', syndrome: '阳虚水泛证', keywords: '心悸喘咳，面浮下肢肿，甚则一身悉肿，舌胖淡紫', method: '温肾健脾，化饮利水', formula: '真武汤合五苓散', herbs: '附子、白术、茯苓、白芍、生姜、桂枝、泽泻' },
+            { id: 'fc16', ch: 'heart', chName: '心脑系病证', disease: '心悸', syndrome: '心虚胆怯证', keywords: '心悸不宁，善惊易恐，坐卧不安，多梦易惊醒', method: '镇惊定志，养心安神', formula: '安神定志丸', herbs: '人参、茯苓、茯神、远志、石菖蒲、龙齿' },
+            { id: 'fc17', ch: 'heart', chName: '心脑系病证', disease: '心悸', syndrome: '心血不足证', keywords: '心悸气短，头晕目眩，失眠健忘，面色无华', method: '补血养心，益气安神', formula: '归脾汤', herbs: '人参、黄芪、白术、当归、龙眼肉、酸枣仁、远志' },
+            { id: 'fc18', ch: 'heart', chName: '心脑系病证', disease: '心悸', syndrome: '水饮凌心证', keywords: '心悸眩晕，胸闷痞满，渴不欲饮，下肢浮肿', method: '振奋心阳，化气行水', formula: '苓桂术甘汤', herbs: '茯苓、桂枝、白术、炙甘草' },
+            { id: 'fc19', ch: 'heart', chName: '心脑系病证', disease: '胸痹', syndrome: '心血瘀阻证', keywords: '心胸疼痛如刺如绞，痛有定处，入夜为甚，舌紫暗', method: '活血化瘀，通脉止痛', formula: '血府逐瘀汤', herbs: '桃仁、红花、当归、生地、川芎、赤芍、柴胡' },
+            { id: 'fc20', ch: 'heart', chName: '心脑系病证', disease: '胸痹', syndrome: '痰浊闭阻证', keywords: '胸闷重而心痛微，痰多气短，形体肥胖，阴雨易发', method: '通阳泄浊，豁痰宣痹', formula: '瓜蒌薤白半夏汤合涤痰汤', herbs: '瓜蒌、薤白、半夏、陈皮、茯苓、胆南星' },
+            { id: 'fc21', ch: 'heart', chName: '心脑系病证', disease: '胸痹', syndrome: '寒凝心脉证', keywords: '猝然心痛如绞，心痛彻背，喘不得卧，遇冷发作', method: '辛温散寒，宣通心阳', formula: '枳实薤白桂枝汤合当归四逆汤', herbs: '枳实、厚朴、薤白、桂枝、瓜蒌、当归、细辛' },
+            { id: 'fc22', ch: 'heart', chName: '心脑系病证', disease: '不寐', syndrome: '肝火扰心证', keywords: '不寐多梦，急躁易怒，头晕头胀，目赤口苦，脉弦数', method: '疏肝泻火，镇心安神', formula: '龙胆泻肝汤', herbs: '龙胆草、黄芩、栀子、泽泻、柴胡、当归' },
+            { id: 'fc23', ch: 'heart', chName: '心脑系病证', disease: '不寐', syndrome: '痰热扰心证', keywords: '心烦不寐，胸闷脘痞，泛恶嗳气，口苦苔黄腻', method: '清化痰热，和中安神', formula: '黄连温胆汤', herbs: '黄连、半夏、陈皮、茯苓、竹茹、枳实' },
+            { id: 'fc24', ch: 'heart', chName: '心脑系病证', disease: '不寐', syndrome: '心肾不交证', keywords: '心烦不寐，心悸多梦，腰膝酸软，五心烦热，盗汗', method: '滋阴降火，交通心肾', formula: '六味地黄丸合交泰丸', herbs: '熟地、山茱萸、山药、黄连、肉桂' },
+            { id: 'fc25', ch: 'heart', chName: '心脑系病证', disease: '癫狂', syndrome: '狂证·痰火扰神', keywords: '狂躁不安，打人毁物，不避亲疏，面红目赤，苔黄腻', method: '清心泻火，涤痰醒神', formula: '生铁落饮', herbs: '生铁落、胆南星、贝母、橘红、玄参、连翘' },
+            { id: 'fc26', ch: 'heart', chName: '心脑系病证', disease: '痫病', syndrome: '风痰闭阻证', keywords: '突然昏倒，不省人事，抽搐吐涎，或有尖叫，苔白腻', method: '涤痰熄风，开窍定痫', formula: '定痫丸', herbs: '天麻、全蝎、僵蚕、胆南星、半夏、石菖蒲' },
+            { id: 'fc27', ch: 'heart', chName: '心脑系病证', disease: '头痛', syndrome: '风寒头痛', keywords: '头痛连及项背，拘急收紧，恶风畏寒，苔薄白', method: '疏散风寒止痛', formula: '川芎茶调散', herbs: '川芎、白芷、羌活、细辛、防风、荆芥、薄荷' },
+            { id: 'fc28', ch: 'heart', chName: '心脑系病证', disease: '眩晕', syndrome: '痰湿中阻证', keywords: '眩晕头重昏蒙，视物旋转，胸闷恶心，呕吐痰涎', method: '化痰祛湿，健脾和胃', formula: '半夏白术天麻汤', herbs: '半夏、白术、天麻、陈皮、茯苓' },
+            { id: 'fc29', ch: 'heart', chName: '心脑系病证', disease: '眩晕', syndrome: '肝阳上亢证', keywords: '眩晕耳鸣，头目胀痛，口苦易怒，面色潮红，脉弦', method: '平肝潜阳，清火熄风', formula: '天麻钩藤饮', herbs: '天麻、钩藤、石决明、栀子、黄芩、桑寄生' },
+            { id: 'fc30', ch: 'heart', chName: '心脑系病证', disease: '中风', syndrome: '阴虚风动证', keywords: '头晕耳鸣腰酸，突发口眼歪斜，半身不遂，舌红', method: '育阴潜阳，镇肝熄风', formula: '镇肝熄风汤', herbs: '怀牛膝、代赭石、龙骨、牡蛎、龟甲、白芍' },
+            { id: 'fc31', ch: 'spleen', chName: '脾胃系病证', disease: '胃痛', syndrome: '寒邪客胃证', keywords: '胃痛暴作，恶寒喜暖，得温痛减，遇寒加重', method: '温胃散寒，行气止痛', formula: '香苏散合良附丸', herbs: '高良姜、香附、紫苏、陈皮、炙甘草' },
+            { id: 'fc32', ch: 'spleen', chName: '脾胃系病证', disease: '胃痛', syndrome: '肝气犯胃证', keywords: '胃脘胀痛连两胁，遇烦恼则作，嗳气矢气则舒', method: '疏肝解郁，理气止痛', formula: '柴胡疏肝散', herbs: '柴胡、陈皮、川芎、香附、枳壳、芍药' },
+            { id: 'fc33', ch: 'spleen', chName: '脾胃系病证', disease: '胃痛', syndrome: '瘀血停胃证', keywords: '胃脘痛如针刺刀割，痛有定处，按之痛甚，舌紫暗', method: '化瘀通络，理气和胃', formula: '失笑散合丹参饮', herbs: '五灵脂、蒲黄、丹参、檀香、砂仁' },
+            { id: 'fc34', ch: 'spleen', chName: '脾胃系病证', disease: '胃痛', syndrome: '脾胃虚寒证', keywords: '胃痛隐隐绵绵不休，喜温喜按，空腹痛甚得食则缓', method: '温中健脾，和胃止痛', formula: '黄芪建中汤', herbs: '黄芪、桂枝、白芍、炙甘草、生姜、大枣、饴糖' },
+            { id: 'fc35', ch: 'spleen', chName: '脾胃系病证', disease: '痞满', syndrome: '饮食内停证', keywords: '脘腹痞闷而胀，拒按，嗳腐吞酸，恶食呕吐', method: '消食和胃，行气消痞', formula: '保和丸', herbs: '山楂、神曲、莱菔子、半夏、陈皮、茯苓' },
+            { id: 'fc36', ch: 'spleen', chName: '脾胃系病证', disease: '呕吐', syndrome: '外邪犯胃证', keywords: '突然呕吐，胸脘满闷，发热恶寒，头身疼痛，苔白腻', method: '疏邪解表，化浊和中', formula: '藿香正气散', herbs: '藿香、苏叶、白芷、大腹皮、厚朴、半夏' },
+            { id: 'fc37', ch: 'spleen', chName: '脾胃系病证', disease: '噎膈', syndrome: '痰气交阻证', keywords: '吞咽梗阻，胸膈痞满，情志舒畅时减轻，脉弦滑', method: '开郁，化痰，润燥', formula: '启膈散', herbs: '沙参、丹参、茯苓、川贝母、郁金、砂仁壳' },
+            { id: 'fc38', ch: 'spleen', chName: '脾胃系病证', disease: '呃逆', syndrome: '胃中寒冷证', keywords: '呃声沉缓有力，得热则减，遇寒更甚，口淡不渴', method: '温中散寒，降逆止呃', formula: '丁香散', herbs: '丁香、柿蒂、高良姜、甘草' },
+            { id: 'fc39', ch: 'spleen', chName: '脾胃系病证', disease: '腹痛', syndrome: '湿热壅滞证', keywords: '腹痛拒按，烦渴引饮，大便秘结，潮热汗出，苔黄腻', method: '泄热通腑，行气导滞', formula: '大承气汤', herbs: '大黄、芒硝、厚朴、枳实' },
+            { id: 'fc40', ch: 'spleen', chName: '脾胃系病证', disease: '腹痛', syndrome: '中虚脏寒证', keywords: '腹痛绵绵，时作时止，喜温喜按，形寒肢冷，纳呆', method: '温中补虚，缓急止痛', formula: '小建中汤', herbs: '饴糖、桂枝、白芍、炙甘草、生姜、大枣' },
+            { id: 'fc41', ch: 'spleen', chName: '脾胃系病证', disease: '泄泻', syndrome: '湿热伤中证', keywords: '泄泻腹痛，泻下急迫，粪色黄褐臭秽，肛门灼热', method: '清热燥湿，分利止泻', formula: '葛根芩连汤', herbs: '葛根、黄芩、黄连、炙甘草' },
+            { id: 'fc42', ch: 'spleen', chName: '脾胃系病证', disease: '泄泻', syndrome: '肝气乘脾证', keywords: '每因抑郁恼怒情绪紧张而腹痛泄泻，胸胁胀闷', method: '抑肝扶脾', formula: '痛泻要方', herbs: '白术、白芍、陈皮、防风' },
+            { id: 'fc43', ch: 'spleen', chName: '脾胃系病证', disease: '泄泻', syndrome: '肾阳虚衰证', keywords: '黎明前脐腹作痛，肠鸣即泻，完谷不化(五更泻)', method: '温肾健脾，固涩止泻', formula: '四神丸', herbs: '补骨脂、吴茱萸、肉豆蔻、五味子' },
+            { id: 'fc44', ch: 'spleen', chName: '脾胃系病证', disease: '痢疾', syndrome: '湿热痢', keywords: '腹痛，里急后重，痢下赤白脓血，黏稠如胶冻，腥臭', method: '清肠化湿，调气和血', formula: '芍药汤', herbs: '白芍、当归、黄连、槟榔、木香、大黄' },
+            { id: 'fc45', ch: 'spleen', chName: '脾胃系病证', disease: '便秘', syndrome: '阳虚秘', keywords: '大便干或不干，排出困难，四肢不温，腹中冷痛，腰膝酸冷', method: '温阳通便', formula: '济川煎', herbs: '当归、牛膝、肉苁蓉、泽泻、升麻、枳壳' }
+        ];
+
+        // ============================================================
+        // 3. 完整 85 道单项选择题库 (总论10 + 肺系25 + 心脑系25 + 脾胃系25)
+        // ============================================================
+        const quizData = [
+            // --- 总论 (10题) ---
+            { id: 'g1', ch: 'general', q: '我国现存最早的医学典籍，奠定了中医内科学理论基础的是？', opts: ['A. 《伤寒杂病论》', 'B. 《黄帝内经》', 'C. 《神农本草经》', 'D. 《诸病源候论》', 'E. 《难经》'], ans: 1, exp: '《黄帝内经》成书于战国至秦汉，是我国现存最早的医学典籍，奠定了中医学与中医内科学的理论基础。' },
+            { id: 'g2', ch: 'general', q: '确立了中医临床辨证论治原则的著作是？', opts: ['A. 《黄帝内经》', 'B. 《伤寒杂病论》', 'C. 《诸病源候论》', 'D. 《备急千金要方》', 'E. 《温热论》'], ans: 1, exp: '东汉张仲景所著《伤寒杂病论》创立六经辨证与脏腑辨证，确立了辨证论治原则。' },
+            { id: 'g3', ch: 'general', q: '隋代巢元方编撰的我国第一部病因病机证候学专著是？', opts: ['A. 《脉经》', 'B. 《诸病源候论》', 'C. 《千金翼方》', 'D. 《外台秘要》', 'E. 《三因极一病证方论》'], ans: 1, exp: '《诸病源候论》记载1739种证候，是我国第一部病因病机证候学专著。' },
+            { id: 'g4', ch: 'general', q: '金元四大家中，倡导“寒凉派”并著有《素问玄机原病式》的是？', opts: ['A. 刘完素', 'B. 张从正', 'C. 李东垣', 'D. 朱丹溪', 'E. 张元素'], ans: 0, exp: '刘完素（刘河间）倡导火热论，善用寒凉药，为“寒凉派”代表。' },
+            { id: 'g5', ch: 'general', q: '金元四大家中，提出“内伤脾胃，百病由生”的是？', opts: ['A. 刘完素', 'B. 张从正', 'C. 李东垣', 'D. 朱丹溪', 'E. 王好古'], ans: 2, exp: '李东垣（李杲）为“补土派”代表，著《脾胃论》，创立补中益气汤。' },
+            { id: 'g6', ch: 'general', q: '清代唐宗海《血证论》提出的“治血四法”是？', opts: ['A. 止血、消瘀、宁血、补血', 'B. 凉血、活血、止血、养血', 'C. 清热、凉血、化瘀、止血', 'D. 益气、摄血、活血、止血', 'E. 补气、养血、活血、宁血'], ans: 0, exp: '《血证论》提出止血、消瘀、宁血、补血四法，为治疗血证的总纲。' },
+            { id: 'g7', ch: 'general', q: '清代王清任《医林改错》最大的学术贡献在于？', opts: ['A. 创立卫气营血辨证', 'B. 倡导滋阴降火', 'C. 重视瘀血病机与活血化瘀', 'D. 确立三焦辨证', 'E. 善用温补脾肾'], ans: 2, exp: '王清任著《医林改错》，创立血府逐瘀汤、通窍活血汤等“五逐瘀汤”。' },
+            { id: 'g8', ch: 'general', q: '用寒性药物治疗具有假寒症状的真热病证，属于反治法中的？', opts: ['A. 热因热用', 'B. 寒因寒用', 'C. 塞因塞用', 'D. 通因通用', 'E. 热者寒之'], ans: 1, exp: '“寒因寒用”即以寒治假寒（真热假寒证）。' },
+            { id: 'g9', ch: 'general', q: '“急则治其标，缓则治其本”中，若患者突然大出血休克，应先？', opts: ['A. 补肾固本', 'B. 健脾益气', 'C. 止血救脱（治标）', 'D. 滋阴养血', 'E. 活血化瘀'], ans: 2, exp: '大出血危及生命属急症，当先止血固脱以治其标。' },
+            { id: 'g10', ch: 'general', q: '下列六淫邪气中，被称为“百病之长”的是？', opts: ['A. 寒邪', 'B. 湿邪', 'C. 燥邪', 'D. 风邪', 'E. 火邪'], ans: 3, exp: '风邪善行而数变，常为外邪致病的先导，故称“风为百病之长”。' },
+
+            // --- 肺系病证 (25题) ---
+            { id: 'l1', ch: 'lung', q: '患者恶寒重，发热轻，无汗，头痛肢痛，鼻塞流清涕，苔薄白，脉浮紧。首选方剂是？', opts: ['A. 银翘散', 'B. 桑菊饮', 'C. 荆防达表汤', 'D. 新加香薷饮', 'E. 参苏饮'], ans: 2, exp: '风寒束表型感冒，治以辛温解表，首选荆防达表汤或荆防败毒散。' },
+            { id: 'l2', ch: 'lung', q: '患者身热较著，微恶风，汗泄不畅，咽喉肿痛，鼻流浊涕，舌尖红，脉浮数。治法是？', opts: ['A. 辛温解表', 'B. 辛凉解表', 'C. 清暑祛湿解表', 'D. 益气解表', 'E. 滋阴解表'], ans: 1, exp: '风热犯表型感冒，治以辛凉解表，代表方银翘散。' },
+            { id: 'l3', ch: 'lung', q: '暑湿伤表型感冒的代表方剂是？', opts: ['A. 银翘散', 'B. 藿香正气散', 'C. 新加香薷饮', 'D. 参苏饮', 'E. 加减葳蕤汤'], ans: 2, exp: '暑湿感冒治以清暑祛湿解表，首选新加香薷饮。' },
+            { id: 'l4', ch: 'lung', q: '气虚感冒的代表方剂是？', opts: ['A. 玉屏风散', 'B. 补中益气汤', 'C. 参苏饮', 'D. 加减葳蕤汤', 'E. 荆防败毒散'], ans: 2, exp: '气虚感冒治以益气解表，首选参苏饮。' },
+            { id: 'l5', ch: 'lung', q: '阴虚感冒的代表方剂是？', opts: ['A. 桑杏汤', 'B. 沙参麦冬汤', 'C. 百合固金汤', 'D. 加减葳蕤汤', 'E. 银翘散'], ans: 3, exp: '阴虚感冒治以滋阴解表，首选加减葳蕤汤（葳蕤即玉竹）。' },
+            { id: 'l6', ch: 'lung', q: '患者咳嗽声重，气急咽痒，咳痰稀薄色白，苔薄白，脉浮紧。首选方剂是？', opts: ['A. 桑菊饮', 'B. 桑杏汤', 'C. 三拗汤合止嗽散', 'D. 清金化痰汤', 'E. 二陈汤'], ans: 2, exp: '风寒袭肺型咳嗽，治以疏风散寒、宣肺止咳，代表方为三拗汤合止嗽散。' },
+            { id: 'l7', ch: 'lung', q: '风热犯肺型咳嗽的代表方剂是？', opts: ['A. 银翘散', 'B. 桑菊饮', 'C. 桑杏汤', 'D. 麻杏石甘汤', 'E. 定喘汤'], ans: 1, exp: '风热犯肺咳嗽，治以疏风清热、宣肺止咳，首选桑菊饮。' },
+            { id: 'l8', ch: 'lung', q: '秋季干咳连声作呛，喉痒咽干，唇鼻干燥，无痰或痰少而黏。首选方剂是？', opts: ['A. 桑菊饮', 'B. 桑杏汤', 'C. 沙参麦冬汤', 'D. 杏苏散', 'E. 清燥救肺汤'], ans: 1, exp: '风燥伤肺型咳嗽，治以疏风清肺、润燥止咳，首选桑杏汤。' },
+            { id: 'l9', ch: 'lung', q: '咳嗽反复发作，咳声重浊，痰多黏腻成块，晨起或食后加重，苔白腻。代表方是？', opts: ['A. 清金化痰汤', 'B. 桑杏汤', 'C. 二陈平胃散合三子养亲汤', 'D. 黛蛤散', 'E. 沙参麦冬汤'], ans: 2, exp: '痰湿蕴肺型咳嗽，治以燥湿化痰、理气止咳，首选二陈平胃散合三子养亲汤。' },
+            { id: 'l10', ch: 'lung', q: '痰热郁肺型咳嗽的代表方剂是？', opts: ['A. 清金化痰汤', 'B. 二陈汤', 'C. 桑菊饮', 'D. 黛蛤散', 'E. 止嗽散'], ans: 0, exp: '痰热郁肺型咳嗽，治以清热肃肺、豁痰止咳，代表方为清金化痰汤。' },
+            { id: 'l11', ch: 'lung', q: '上气咳逆阵作，咳时面赤，咽干口苦，症状随情绪波动，脉弦数。首选？', opts: ['A. 清金化痰汤', 'B. 黛蛤散合加减泻白散', 'C. 桑杏汤', 'D. 沙参麦冬汤', 'E. 龙胆泻肝汤'], ans: 1, exp: '肝火犯肺型咳嗽，治以清肺泻肝、顺气降火，首选黛蛤散合加减泻白散。' },
+            { id: 'l12', ch: 'lung', q: '肺阴亏耗型咳嗽的代表方剂是？', opts: ['A. 桑杏汤', 'B. 沙参麦冬汤', 'C. 月华丸', 'D. 百合固金汤', 'E. 加减葳蕤汤'], ans: 1, exp: '内伤咳嗽之肺阴亏耗证，治以滋阴润肺、化痰止咳，代表方为沙参麦冬汤。' },
+            { id: 'l13', ch: 'lung', q: '哮病的病理因素（夙根）主要是？', opts: ['A. 风', 'B. 寒', 'C. 痰', 'D. 瘀', 'E. 火'], ans: 2, exp: '哮病为宿痰伏肺，遇诱因引触，故“痰”为其夙根。' },
+            { id: 'l14', ch: 'lung', q: '哮病发作期的基本治疗原则是？', opts: ['A. 平时治本', 'B. 发时治标', 'C. 补肾纳气', 'D. 健脾益气', 'E. 滋阴降火'], ans: 1, exp: '哮病治疗总原则为“发时治标，平时治本”。' },
+            { id: 'l15', ch: 'lung', q: '患者喉中哮鸣如水鸡声，呼吸急促，胸膈满闷如塞，痰少咯吐不爽。代表方是？', opts: ['A. 定喘汤', 'B. 射干麻黄汤', 'C. 三子养亲汤', 'D. 麻杏石甘汤', 'E. 六君子汤'], ans: 1, exp: '冷哮证典型表现为喉中哮鸣如水鸡声，代表方为射干麻黄汤或小青龙汤。' },
+            { id: 'l16', ch: 'lung', q: '热哮证的代表方剂是？', opts: ['A. 射干麻黄汤', 'B. 小青龙汤', 'C. 定喘汤', 'D. 苏子降气汤', 'E. 华盖散'], ans: 2, exp: '热哮证治以清热宣肺、化痰定喘，首选定喘汤。' },
+            { id: 'l17', ch: 'lung', q: '喘证中“实喘”与“虚喘”的主要病变脏腑分别是？', opts: ['A. 肺与脾', 'B. 肺与心', 'C. 肺与肾', 'D. 肝与肺', 'E. 脾与肾'], ans: 2, exp: '实喘在肺（肺失宣降），虚喘在肺肾（肾失摄纳）。' },
+            { id: 'l18', ch: 'lung', q: '表寒肺热型喘证的代表方剂是？', opts: ['A. 麻黄汤', 'B. 桑白皮汤', 'C. 麻杏石甘汤', 'D. 五磨饮子', 'E. 生脉散'], ans: 2, exp: '表寒肺热喘证治以解表清里、化痰平喘，代表方为麻杏石甘汤。' },
+            { id: 'l19', ch: 'lung', q: '喘促日久，动则喘甚，呼多吸少，气不得续，形瘦神惫，汗出肢冷。代表方是？', opts: ['A. 生脉散合补肺汤', 'B. 金匮肾气丸合参蛤散', 'C. 苏子降气汤', 'D. 定喘汤', 'E. 真武汤'], ans: 1, exp: '肾虚不纳型虚喘，治以补肾纳气，首选金匮肾气丸合参蛤散。' },
+            { id: 'l20', ch: 'lung', q: '肺痈成痈期的代表方剂是？', opts: ['A. 银翘散', 'B. 千金苇茎汤合如金解毒散', 'C. 加味桔梗汤', 'D. 沙参清肺汤', 'E. 清金化痰汤'], ans: 1, exp: '肺痈成痈期治以清肺解毒、化瘀消痈，代表方为千金苇茎汤合如金解毒散。' },
+            { id: 'l21', ch: 'lung', q: '患者突然咯吐大量腥臭脓痰，或脓血相兼如米粥状。首选方剂是？', opts: ['A. 银翘散', 'B. 千金苇茎汤', 'C. 加味桔梗汤', 'D. 沙参清肺汤', 'E. 月华丸'], ans: 2, exp: '肺痈溃脓期治以排脓解毒，代表方为加味桔梗汤。' },
+            { id: 'l22', ch: 'lung', q: '肺痨的治疗大法是？', opts: ['A. 补虚培元，治痨杀虫', 'B. 清热解毒，化瘀排脓', 'C. 宣肺散寒，化痰平喘', 'D. 疏风清热，宣肺止咳', 'E. 温肾健脾，化饮利水'], ans: 0, exp: '肺痨病机核心为感染痨虫、正气虚弱，故治以“补虚培元、治痨杀虫”。' },
+            { id: 'l23', ch: 'lung', q: '肺痨虚火灼肺证的代表方剂是？', opts: ['A. 月华丸', 'B. 百合固金汤合秦艽鳖甲散', 'C. 保真汤', 'D. 补天大造丸', 'E. 沙参麦冬汤'], ans: 1, exp: '肺痨虚火灼肺证治以滋阴降火，首选百合固金汤合秦艽鳖甲散。' },
+            { id: 'l24', ch: 'lung', q: '肺胀阳虚水泛证的代表方剂是？', opts: ['A. 苏子降气汤', 'B. 越婢加半夏汤', 'C. 涤痰汤', 'D. 真武汤合五苓散', 'E. 金匮肾气丸'], ans: 3, exp: '肺胀阳虚水泛证表现为喘咳水肿，治以温肾健脾、化饮利水，首选真武汤合五苓散。' },
+            { id: 'l25', ch: 'lung', q: '肺痿虚寒证（咯吐清稀涎沫量多、不渴、形寒）的代表方剂是？', opts: ['A. 麦门冬汤', 'B. 清燥救肺汤', 'C. 甘草干姜汤', 'D. 理中丸', 'E. 小青龙汤'], ans: 2, exp: '肺痿虚寒证治以温肺益气，代表方为甘草干姜汤。' },
+
+            // --- 心脑系病证 (25题) ---
+            { id: 'h1', ch: 'heart', q: '心悸不宁，善惊易恐，坐卧不安，少寐多梦而易惊醒。首选方剂是？', opts: ['A. 归脾汤', 'B. 安神定志丸', 'C. 天王补心丹', 'D. 苓桂术甘汤', 'E. 桃仁红花煎'], ans: 1, exp: '心虚胆怯型心悸，治以镇惊定志、养心安神，首选安神定志丸。' },
+            { id: 'h2', ch: 'heart', q: '心悸气短，头晕目眩，失眠健忘，面色无华，倦怠乏力，脉细弱。首选？', opts: ['A. 归脾汤', 'B. 安神定志丸', 'C. 朱砂安神丸', 'D. 炙甘草汤', 'E. 黄连温胆汤'], ans: 0, exp: '心血不足型心悸，治以补血养心、益气安神，代表方归脾汤。' },
+            { id: 'h3', ch: 'heart', q: '心悸眩晕，胸闷痞满，渴不欲饮，下肢浮肿，舌淡苔滑。首选方剂是？', opts: ['A. 参附汤', 'B. 真武汤', 'C. 苓桂术甘汤', 'D. 五苓散', 'E. 桃仁红花煎'], ans: 2, exp: '水饮凌心型心悸，治以振奋心阳、化气行水，首选苓桂术甘汤。' },
+            { id: 'h4', ch: 'heart', q: '心悸不安，胸闷心痛如针刺，唇甲青紫，舌紫暗有瘀斑。代表方是？', opts: ['A. 血府逐瘀汤', 'B. 桃仁红花煎', 'C. 柴胡疏肝散', 'D. 瓜蒌薤白半夏汤', 'E. 归脾汤'], ans: 1, exp: '心悸瘀阻心脉证代表方为桃仁红花煎（注意与胸痹心血瘀阻证的血府逐瘀汤区分）。' },
+            { id: 'h5', ch: 'heart', q: '胸痹心血瘀阻证的代表方剂是？', opts: ['A. 桃仁红花煎', 'B. 血府逐瘀汤', 'C. 丹参饮', 'D. 失笑散', 'E. 通窍活血汤'], ans: 1, exp: '胸痹心血瘀阻证表现为刺痛绞痛、痛有定处、舌紫暗，首选血府逐瘀汤。' },
+            { id: 'h6', ch: 'heart', q: '胸痹患者胸闷重而心痛微，痰多气短，形体肥胖，阴雨天易发。首选？', opts: ['A. 瓜蒌薤白半夏汤合涤痰汤', 'B. 血府逐瘀汤', 'C. 柴胡疏肝散', 'D. 当归四逆汤', 'E. 生脉散'], ans: 0, exp: '痰浊闭阻型胸痹，治以通阳泄浊、豁痰宣痹，首选瓜蒌薤白半夏汤合涤痰汤。' },
+            { id: 'h7', ch: 'heart', q: '猝然心痛如绞，心痛彻背，喘不得卧，因气候骤冷发作，形寒肢冷。代表方是？', opts: ['A. 血府逐瘀汤', 'B. 瓜蒌薤白半夏汤', 'C. 枳实薤白桂枝汤合当归四逆汤', 'D. 参附汤', 'E. 柴胡疏肝散'], ans: 2, exp: '寒凝心脉型胸痹，治以辛温散寒、宣通心阳，首选枳实薤白桂枝汤合当归四逆汤。' },
+            { id: 'h8', ch: 'heart', q: '胸痹气滞心胸证的代表方剂是？', opts: ['A. 血府逐瘀汤', 'B. 柴胡疏肝散', 'C. 越鞠丸', 'D. 逍遥散', 'E. 四逆散'], ans: 1, exp: '气滞心胸型胸痹治以疏肝理气、活血通络，代表方为柴胡疏肝散。' },
+            { id: 'h9', ch: 'heart', q: '不寐多梦，急躁易怒，头晕头胀，目赤耳鸣，口干口苦，脉弦数。首选？', opts: ['A. 黄连温胆汤', 'B. 龙胆泻肝汤', 'C. 归脾汤', 'D. 交泰丸', 'E. 酸枣仁汤'], ans: 1, exp: '肝火扰心型不寐，治以疏肝泻火、镇心安神，首选龙胆泻肝汤。' },
+            { id: 'h10', ch: 'heart', q: '心烦不寐，胸闷脘痞，泛恶嗳气，口苦头重，舌偏红苔黄腻。代表方是？', opts: ['A. 龙胆泻肝汤', 'B. 黄连温胆汤', 'C. 归脾汤', 'D. 朱砂安神丸', 'E. 安神定志丸'], ans: 1, exp: '痰热扰心型不寐，治以清化痰热、和中安神，代表方为黄连温胆汤。' },
+            { id: 'h11', ch: 'heart', q: '心烦不寐，腰膝酸软，潮热盗汗，五心烦热。治宜交通心肾，代表方为？', opts: ['A. 天王补心丹', 'B. 六味地黄丸合交泰丸', 'C. 归脾汤', 'D. 酸枣仁汤', 'E. 龙胆泻肝汤'], ans: 1, exp: '心肾不交型不寐，用六味地黄丸滋肾阴，合交泰丸（黄连、肉桂）交通心肾。' },
+            { id: 'h12', ch: 'heart', q: '不易入睡，多梦易醒，心悸健忘，神疲食少，面色少华。首选方剂是？', opts: ['A. 归脾汤', 'B. 安神定志丸', 'C. 天王补心丹', 'D. 酸枣仁汤', 'E. 黄连温胆汤'], ans: 0, exp: '心脾两虚型不寐代表方为归脾汤。' },
+            { id: 'h13', ch: 'heart', q: '精神抑郁，表情淡漠，沉默痴呆，喃喃自语，苔腻脉弦滑。应诊断为？', opts: ['A. 狂证', 'B. 癫证', 'C. 痫病', 'D. 痴呆', 'E. 郁证'], ans: 1, exp: '癫证以沉默痴呆、语无伦次、静而多喜为特征，此为痰气郁结证。' },
+            { id: 'h14', ch: 'heart', q: '狂证痰火扰神证（狂躁不安、打人毁物、面红目赤）的代表方剂是？', opts: ['A. 顺气导痰汤', 'B. 生铁落饮', 'C. 定痫丸', 'D. 龙胆泻肝汤', 'E. 黄连温胆汤'], ans: 1, exp: '狂证痰火扰神证治以清心泻火、涤痰醒神，首选生铁落饮。' },
+            { id: 'h15', ch: 'heart', q: '突然昏倒，不省人事，四肢抽搐，口吐涎沫，口中尖叫。首选方剂是？', opts: ['A. 生铁落饮', 'B. 定痫丸', 'C. 镇肝熄风汤', 'D. 羚角钩藤汤', 'E. 通窍活血汤'], ans: 1, exp: '此为痫病风痰闭阻证，治以涤痰熄风、开窍定痫，代表方为定痫丸。' },
+            { id: 'h16', ch: 'heart', q: '痴呆髓海不足证的代表方剂是？', opts: ['A. 七福饮', 'B. 还少丹', 'C. 洗心汤', 'D. 左归丸', 'E. 右归丸'], ans: 0, exp: '痴呆髓海不足证治以补肾益髓、填精养神，代表方为七福饮。' },
+            { id: 'h17', ch: 'heart', q: '中风中经络与中脏腑的根本鉴别要点是？', opts: ['A. 有无半身不遂', 'B. 有无口眼歪斜', 'C. 有无神志昏蒙（意识障碍）', 'D. 有无语言不利', 'E. 有无手足麻木'], ans: 2, exp: '中经络无神志昏迷；中脏腑必见突然昏仆、不省人事。' },
+            { id: 'h18', ch: 'heart', q: '中风中脏腑“阳闭证”配合羚角钩藤汤使用的开窍中成药是？', opts: ['A. 苏合香丸', 'B. 安宫牛黄丸', 'C. 麝香保心丸', 'D. 速效救心丸', 'E. 活络丹'], ans: 1, exp: '阳闭证治以辛凉开窍，常配合安宫牛黄丸；阴闭证治以辛温开窍，配合苏合香丸。' },
+            { id: 'h19', ch: 'heart', q: '突然昏仆，目合口张，鼻鼾息微，手撒肢冷，汗多，二便自遗。首选？', opts: ['A. 羚角钩藤汤', 'B. 安宫牛黄丸', 'C. 镇肝熄风汤', 'D. 参附汤合生脉散', 'E. 真方白丸子'], ans: 3, exp: '此为中风脱证，治以回阳救阴、益气固脱，代表方为参附汤合生脉散。' },
+            { id: 'h20', ch: 'heart', q: '头痛连及项背，常有拘急收紧感，恶风畏寒，苔薄白。代表方剂是？', opts: ['A. 川芎茶调散', 'B. 芎芷石膏汤', 'C. 羌活胜湿汤', 'D. 天麻钩藤饮', 'E. 半夏白术天麻汤'], ans: 0, exp: '风寒头痛治以疏散风寒止痛，首选川芎茶调散。' },
+            { id: 'h21', ch: 'heart', q: '头痛如裹，肢体困重，胸闷纳呆，苔白腻，脉濡。代表方剂是？', opts: ['A. 川芎茶调散', 'B. 芎芷石膏汤', 'C. 羌活胜湿汤', 'D. 半夏白术天麻汤', 'E. 藿香正气散'], ans: 2, exp: '风湿头痛以“头痛如裹”为特征，治以祛风胜湿通窍，首选羌活胜湿汤。' },
+            { id: 'h22', ch: 'heart', q: '头痛经久不愈，痛处固定不移，痛如锥刺，舌紫暗有瘀斑。首选方剂是？', opts: ['A. 血府逐瘀汤', 'B. 通窍活血汤', 'C. 桃仁红花煎', 'D. 少腹逐瘀汤', 'E. 膈下逐瘀汤'], ans: 1, exp: '瘀血头痛治以活血化瘀、通窍止痛，首选王清任的通窍活血汤。' },
+            { id: 'h23', ch: 'heart', q: '眩晕耳鸣，头目胀痛，口苦易怒，面色潮红，脉弦。首选方剂是？', opts: ['A. 天麻钩藤饮', 'B. 归脾汤', 'C. 左归丸', 'D. 半夏白术天麻汤', 'E. 镇肝熄风汤'], ans: 0, exp: '肝阳上亢型眩晕，治以平肝潜阳、清火熄风，代表方为天麻钩藤饮。' },
+            { id: 'h24', ch: 'heart', q: '眩晕头重昏蒙，视物旋转，胸闷恶心，呕吐痰涎，苔白腻。代表方是？', opts: ['A. 天麻钩藤饮', 'B. 半夏白术天麻汤', 'C. 归脾汤', 'D. 苓桂术甘汤', 'E. 二陈汤'], ans: 1, exp: '痰湿中阻型眩晕，治以化痰祛湿、健脾和胃，首选半夏白术天麻汤。' },
+            { id: 'h25', ch: 'heart', q: '多寐患者头目昏沉，肢体困重，胸闷食少，苔腻。治法与代表方宜选？', opts: ['A. 平胃散合二陈汤', 'B. 归脾汤', 'C. 金匮肾气丸', 'D. 附子理中汤', 'E. 逍遥散'], ans: 0, exp: '湿盛困脾型多寐，治以燥湿健脾、醒神开窍，首选平胃散合二陈汤加石菖蒲。' },
+
+            // --- 脾胃系病证 (25题) ---
+            { id: 's1', ch: 'spleen', q: '胃痛暴作，恶寒喜暖，得温痛减，遇寒加重，口淡不渴。首选方剂是？', opts: ['A. 香苏散合良附丸', 'B. 黄芪建中汤', 'C. 柴胡疏肝散', 'D. 保和丸', 'E. 清中汤'], ans: 0, exp: '寒邪客胃型胃痛（实寒），治以温胃散寒、行气止痛，首选香苏散合良附丸。' },
+            { id: 's2', ch: 'spleen', q: '胃脘胀痛，痛连两胁，遇烦恼加重，嗳气矢气则舒，脉弦。首选方剂是？', opts: ['A. 逍遥散', 'B. 柴胡疏肝散', 'C. 越鞠丸', 'D. 保和丸', 'E. 失笑散'], ans: 1, exp: '肝气犯胃型胃痛，治以疏肝解郁、理气止痛，代表方为柴胡疏肝散。' },
+            { id: 's3', ch: 'spleen', q: '胃脘疼痛，如针刺刀割，痛有定处，按之痛甚，舌紫暗。代表方是？', opts: ['A. 血府逐瘀汤', 'B. 失笑散合丹参饮', 'C. 少腹逐瘀汤', 'D. 通窍活血汤', 'E. 桃仁红花煎'], ans: 1, exp: '瘀血停胃型胃痛，治以化瘀通络、理气和胃，首选失笑散合丹参饮。' },
+            { id: 's4', ch: 'spleen', q: '胃痛隐隐，绵绵不休，喜温喜按，空腹痛甚，得食则缓。首选方剂是？', opts: ['A. 良附丸', 'B. 黄芪建中汤', 'C. 补中益气汤', 'D. 一贯煎', 'E. 参苓白术散'], ans: 1, exp: '脾胃虚寒型胃痛（虚寒），治以温中健脾、和胃止痛，代表方为黄芪建中汤。' },
+            { id: 's5', ch: 'spleen', q: '胃脘隐隐灼痛，似饥而不欲食，口燥咽干，五心烦热，舌红少津。首选？', opts: ['A. 沙参麦冬汤', 'B. 一贯煎合芍药甘草汤', 'C. 益胃汤', 'D. 麦门冬汤', 'E. 增液汤'], ans: 1, exp: '胃阴亏耗型胃痛，治以养阴益胃、和中止痛，代表方为一贯煎合芍药甘草汤。' },
+            { id: 's6', ch: 'spleen', q: '痞满的核心病机是？', opts: ['A. 寒凝胃络', 'B. 瘀血阻滞', 'C. 脾胃升降失司，胃气壅塞', 'D. 胃阴不足', 'E. 肝火犯胃'], ans: 2, exp: '痞满以自觉心下痞塞、触之无形、按之柔软为特征，核心病机为脾胃升降失司、胃气壅塞。' },
+            { id: 's7', ch: 'spleen', q: '痞满饮食内停证的代表方剂是？', opts: ['A. 枳实导滞丸', 'B. 保和丸', 'C. 二陈平胃散', 'D. 越鞠丸', 'E. 补中益气汤'], ans: 1, exp: '痞满饮食内停证治以消食和胃、行气消痞，首选保和丸。' },
+            { id: 's8', ch: 'spleen', q: '痞满湿热阻胃证的代表方剂是？', opts: ['A. 清中汤', 'B. 泻心汤合连朴饮', 'C. 葛根芩连汤', 'D. 大承气汤', 'E. 芍药汤'], ans: 1, exp: '痞满湿热阻胃证治以清热化湿、和胃消痞，代表方为泻心汤合连朴饮。' },
+            { id: 's9', ch: 'spleen', q: '痞满肝胃不和证的代表方剂是？', opts: ['A. 柴胡疏肝散', 'B. 越鞠丸合枳术丸', 'C. 逍遥散', 'D. 四逆散', 'E. 半夏厚朴汤'], ans: 1, exp: '痞满肝胃不和证治以疏肝解郁、和胃消痞，代表方为越鞠丸合枳术丸。' },
+            { id: 's10', ch: 'spleen', q: '突然呕吐，胸脘满闷，发热恶寒，头身疼痛，苔白腻，脉濡缓。首选？', opts: ['A. 银翘散', 'B. 藿香正气散', 'C. 保和丸', 'D. 小半夏汤', 'E. 荆防败毒散'], ans: 1, exp: '外邪犯胃型呕吐，治以疏邪解表、化浊和中，首选藿香正气散。' },
+            { id: 's11', ch: 'spleen', q: '呕吐清水痰涎，脘闷不食，头眩心悸，苔白腻，脉滑。首选方剂是？', opts: ['A. 二陈汤', 'B. 小半夏汤合苓桂术甘汤', 'C. 旋覆代赭汤', 'D. 香砂六君子汤', 'E. 藿香正气散'], ans: 1, exp: '痰饮内阻型呕吐，治以温中化饮、和胃降逆，首选小半夏汤合苓桂术甘汤。' },
+            { id: 's12', ch: 'spleen', q: '呕吐脾胃气虚证的代表方剂是？', opts: ['A. 补中益气汤', 'B. 参苓白术散', 'C. 香砂六君子汤', 'D. 理中丸', 'E. 四君子汤'], ans: 2, exp: '呕吐脾胃气虚证治以健脾益气、和胃降逆，代表方为香砂六君子汤。' },
+            { id: 's13', ch: 'spleen', q: '噎膈痰气交阻证的代表方剂是？', opts: ['A. 启膈散', 'B. 通幽汤', 'C. 沙参麦冬汤', 'D. 半夏厚朴汤', 'E. 逍遥散'], ans: 0, exp: '噎膈痰气交阻证治以开郁、化痰、润燥，首选启膈散。' },
+            { id: 's14', ch: 'spleen', q: '噎膈瘀血内结证（食下复吐、呕如赤豆汁）的代表方剂是？', opts: ['A. 血府逐瘀汤', 'B. 启膈散', 'C. 通幽汤', 'D. 丹参饮', 'E. 失笑散'], ans: 2, exp: '噎膈瘀血内结证治以滋阴养血、破血行瘀，首选通幽汤。' },
+            { id: 's15', ch: 'spleen', q: '呃声沉缓有力，得热则减，遇寒更甚，口淡不渴。首选方剂是？', opts: ['A. 丁香散', 'B. 竹叶石膏汤', 'C. 五磨饮子', 'D. 理中丸', 'E. 旋覆代赭汤'], ans: 0, exp: '胃中寒冷型呃逆，治以温中散寒、降逆止呃，代表方为丁香散。' },
+            { id: 's16', ch: 'spleen', q: '呃声洪亮有力，冲逆而出，口臭烦渴，喜冷饮，便秘。代表方是？', opts: ['A. 丁香散', 'B. 竹叶石膏汤', 'C. 凉膈散', 'D. 大承气汤', 'E. 清胃散'], ans: 1, exp: '胃火上逆型呃逆，治以清胃泄热、降逆止呃，代表方为竹叶石膏汤。' },
+            { id: 's17', ch: 'spleen', q: '腹痛湿热壅滞证（腹痛拒按、烦渴便秘、潮热汗出）的代表方剂是？', opts: ['A. 枳实导滞丸', 'B. 大承气汤', 'C. 葛根芩连汤', 'D. 芍药汤', 'E. 清中汤'], ans: 1, exp: '腹痛湿热壅滞证治以泄热通腑、行气导滞，首选大承气汤。' },
+            { id: 's18', ch: 'spleen', q: '腹痛绵绵，时作时止，喜温喜按，形寒肢冷，纳呆便溏。代表方是？', opts: ['A. 黄芪建中汤', 'B. 小建中汤', 'C. 良附丸', 'D. 少腹逐瘀汤', 'E. 参苓白术散'], ans: 1, exp: '中虚脏寒型腹痛，治以温中补虚、缓急止痛，代表方为小建中汤。' },
+            { id: 's19', ch: 'spleen', q: '泄泻的核心病机是？', opts: ['A. 寒凝肠胃', 'B. 脾虚湿盛', 'C. 肝气犯脾', 'D. 肾阳虚衰', 'E. 饮食积滞'], ans: 1, exp: '泄泻的核心病机为“脾虚湿盛”，治疗大法为“运脾化湿”。' },
+            { id: 's20', ch: 'spleen', q: '泄泻腹痛，泻下急迫，粪色黄褐臭秽，肛门灼热。代表方剂是？', opts: ['A. 藿香正气散', 'B. 葛根芩连汤', 'C. 芍药汤', 'D. 白头翁汤', 'E. 保和丸'], ans: 1, exp: '湿热伤中型暴泻，治以清热燥湿、分利止泻，首选葛根芩连汤。' },
+            { id: 's21', ch: 'spleen', q: '每因抑郁恼怒情绪紧张而腹痛泄泻，胸胁胀闷，嗳气食少。首选方剂是？', opts: ['A. 柴胡疏肝散', 'B. 痛泻要方', 'C. 参苓白术散', 'D. 四神丸', 'E. 逍遥散'], ans: 1, exp: '肝气乘脾型泄泻，治以抑肝扶脾，代表方为痛泻要方（白术、白芍、陈皮、防风）。' },
+            { id: 's22', ch: 'spleen', q: '黎明之前，脐腹作痛，肠鸣即泻，泻下完谷，泻后则安（五更泻）。首选？', opts: ['A. 参苓白术散', 'B. 痛泻要方', 'C. 四神丸', 'D. 理中丸', 'E. 真武汤'], ans: 2, exp: '五更泻属肾阳虚衰证，治以温肾健脾、固涩止泻，首选四神丸。' },
+            { id: 's23', ch: 'spleen', q: '痢疾治疗中“行血则便脓自愈，调气则后重自除”的代表方剂是？', opts: ['A. 白头翁汤', 'B. 芍药汤', 'C. 不换金正气散', 'D. 连理汤', 'E. 葛根芩连汤'], ans: 1, exp: '湿热痢代表方为芍药汤，完美体现“行血则便脓自愈，调气则后重自除”。' },
+            { id: 's24', ch: 'spleen', q: '大便干结，如羊屎状，形体消瘦，潮热盗汗，五心烦热。代表方是？', opts: ['A. 麻子仁丸', 'B. 润肠丸', 'C. 增液汤', 'D. 黄芪汤', 'E. 济川煎'], ans: 2, exp: '阴虚秘治以滋阴通便，首选增液汤（玄参、麦冬、生地黄）。' },
+            { id: 's25', ch: 'spleen', q: '大便并不干硬，虽有便意但排出困难，用力努挣则汗出短气。首选？', opts: ['A. 麻子仁丸', 'B. 六磨汤', 'C. 黄芪汤', 'D. 润肠丸', 'E. 济川煎'], ans: 2, exp: '气虚秘治以益气润肠，首选黄芪汤。' }
+        ];
+
+        // ============================================================
+        // 4. 经典病例分析演练区 (6例)
+        // ============================================================
+        const casesData = [
+            {
+                id: 'c1', chName: '肺系病证 · 咳嗽', title: '病例一：张某，女，32岁',
+                desc: '淋雨受凉后咳嗽3天，咳声重浊，气急咽痒，咯痰稀薄色白，伴鼻塞流清涕、微恶寒、无汗。舌淡，苔薄白，脉浮紧。',
+                diagnosis: '咳嗽（外感咳嗽）', syndrome: '风寒袭肺证',
+                analysis: '外感风寒束表犯肺，肺气失宣故咳嗽声重咽痒；寒邪凝滞津液故痰稀白；卫阳被郁故恶寒无汗；苔薄白脉浮紧为风寒表实之象。',
+                method: '疏风散寒，宣肺止咳', formula: '三拗汤合止嗽散加减'
+            },
+            {
+                id: 'c2', chName: '心脑系病证 · 胸痹', title: '病例二：王某，男，64岁',
+                desc: '冠心病史5年。近1周心胸疼痛频繁发作，痛如针刺，痛有定处，入夜尤甚，偶有痛彻背，伴心悸不宁。舌质紫暗边有瘀斑，脉涩。',
+                diagnosis: '胸痹', syndrome: '心血瘀阻证',
+                analysis: '久病入络，心脉瘀阻，不通则痛故刺痛定处；入夜阴盛阳衰血行更滞故痛甚；舌紫暗瘀斑、脉涩为瘀血内停征象。',
+                method: '活血化瘀，通脉止痛', formula: '血府逐瘀汤加减'
+            },
+            {
+                id: 'c3', chName: '心脑系病证 · 不寐', title: '病例三：林某，女，41岁',
+                desc: '长期熬夜加班，近2月心烦不寐、入睡困难、心悸多梦，伴头晕耳鸣、腰膝酸软、潮热盗汗、五心烦热。舌红少苔，脉细数。',
+                diagnosis: '不寐', syndrome: '心肾不交证',
+                analysis: '劳心过度暗耗肾阴，肾水不能上济心火，心火独亢，神明不宁故心烦不寐；阴虚内热故五心烦热、潮热盗汗、舌红少苔脉细数。',
+                method: '滋阴降火，交通心肾', formula: '六味地黄丸合交泰丸加减'
+            },
+            {
+                id: 'c4', chName: '心脑系病证 · 中风', title: '病例四：陈某，男，68岁',
+                desc: '有高血压病史10年。晨起情绪激动后突然昏仆，不省人事，牙关紧闭，两手握固，面赤身热，气粗口臭，躁扰不宁。舌红苔黄腻，脉弦滑而数。',
+                diagnosis: '中风（中脏腑）', syndrome: '阳闭证',
+                analysis: '肝阳暴张，痰火挟风上蒙清窍，故突然昏仆、牙关紧闭、两手握固；阳热亢盛故面赤身热、气粗口臭、苔黄腻脉弦滑数。',
+                method: '辛凉开窍，清肝熄风', formula: '羚角钩藤汤加减，配合安宫牛黄丸鼻饲'
+            },
+            {
+                id: 'c5', chName: '脾胃系病证 · 胃痛', title: '病例五：周某，男，36岁',
+                desc: '胃痛反复发作4年，近因工作焦虑加重。胃脘胀痛，痛连两胁，遇烦恼则痛作，嗳气、矢气后痛舒，口苦。舌淡红苔薄白，脉弦。',
+                diagnosis: '胃痛', syndrome: '肝气犯胃证',
+                analysis: '情志失调，肝失疏泄，横逆犯胃，胃失和降故胀痛连胁；气机得畅故嗳气矢气痛舒；脉弦为肝郁气滞之征。',
+                method: '疏肝解郁，理气止痛', formula: '柴胡疏肝散加减'
+            },
+            {
+                id: 'c6', chName: '脾胃系病证 · 泄泻', title: '病例六：李某，男，45岁',
+                desc: '反复泄泻3年余，每于紧张或争吵后即觉腹痛、肠鸣，随即泄泻，泻后痛缓。平时胸胁胀闷，嗳气食少。舌淡红苔薄白，脉弦。',
+                diagnosis: '泄泻', syndrome: '肝气乘脾证',
+                analysis: '抑郁恼怒导致肝气横逆乘脾，脾失健运故紧张即痛泻，泻后肝气稍舒故痛缓；脉弦主肝郁。',
+                method: '抑肝扶脾', formula: '痛泻要方加减（白术、白芍、陈皮、防风）'
+            }
+        ];
+
+        // ============================================================
+        // 5. 状态管理与 localStorage 持久化
+        // ============================================================
+        let currentView = 'knowledge';
+        let currentChapter = 'all';
+        let searchQuery = '';
+
+        // 闪卡状态
+        let fcDeck = [...flashcardsData];
+        let fcIndex = 0;
+        let fcStatusMap = JSON.parse(localStorage.getItem('tcm_fc_status_v2') || '{}');
+
+        // 题库状态
+        let quizFilter = 'all';       // all | general | lung | heart | spleen | wrong
+        let quizMode = 'sequential';  // sequential | random20
+        let random20Ids = [];
+        let quizAnswers = JSON.parse(localStorage.getItem('tcm_quiz_answers_v2') || '{}');
+        let quizWrongList = JSON.parse(localStorage.getItem('tcm_quiz_wrong_v2') || '[]');
+
+        function saveState() {
+            localStorage.setItem('tcm_fc_status_v2', JSON.stringify(fcStatusMap));
+            localStorage.setItem('tcm_quiz_answers_v2', JSON.stringify(quizAnswers));
+            localStorage.setItem('tcm_quiz_wrong_v2', JSON.stringify(quizWrongList));
+            updateProgressUI();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        function toggleStatsModal() {
+            document.getElementById('stats-modal').classList.toggle('hidden');
+        }
+
+        // ============================================================
+        // 6. 视图切换与进度更新
+        // ============================================================
+        function switchView(viewName, chapter = null) {
+            currentView = viewName;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if (btn.dataset.tab === viewName) {
+                    btn.className = 'nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 bg-paper text-indigoTcm';
+                } else {
+                    btn.className = 'nav-tab px-3.5 py-1.5 rounded-t-lg font-medium whitespace-nowrap transition flex items-center gap-1.5 text-paper/80 hover:bg-white/10';
+                }
+            });
+
+            if (viewName === 'knowledge' && chapter) filterChapter(chapter);
+            else if (viewName === 'flashcards') renderCurrentCard();
+            else if (viewName === 'quiz') renderQuizList();
+            else if (viewName === 'cases') renderCases();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateProgressUI() {
+            const masteredCount = Object.values(fcStatusMap).filter(v => v === 'mastered').length;
+            const fcPct = Math.round((masteredCount / flashcardsData.length) * 100);
+            document.getElementById('top-fc-progress').textContent = `${masteredCount}/${flashcardsData.length}`;
+            document.getElementById('top-fc-bar').style.width = `${fcPct}%`;
+            document.getElementById('modal-fc-progress').textContent = `${masteredCount}/${flashcardsData.length}`;
+            document.getElementById('modal-fc-bar').style.width = `${fcPct}%`;
+
+            const answeredKeys = Object.keys(quizAnswers);
+            let correctCount = 0;
+            answeredKeys.forEach(qId => {
+                const q = quizData.find(x => x.id === qId);
+                if (q && quizAnswers[qId] === q.ans) correctCount++;
+            });
+            const acc = answeredKeys.length ? Math.round((correctCount / answeredKeys.length) * 100) : 0;
+            document.getElementById('top-quiz-acc').textContent = `${acc}%`;
+            document.getElementById('top-quiz-bar').style.width = `${acc}%`;
+            document.getElementById('modal-quiz-acc').textContent = `${acc}%`;
+            document.getElementById('modal-quiz-bar').style.width = `${acc}%`;
+
+            document.getElementById('quiz-answered-num').textContent = answeredKeys.length;
+            document.getElementById('quiz-correct-num').textContent = correctCount;
+
+            const wrongCount = quizWrongList.length;
+            document.getElementById('quiz-wrong-count').textContent = wrongCount;
+            const wrongBadge = document.getElementById('nav-wrong-badge');
+            if (wrongCount > 0) {
+                wrongBadge.textContent = `${wrongCount}错`;
+                wrongBadge.classList.remove('hidden');
+            } else {
+                wrongBadge.classList.add('hidden');
+            }
+        }
+
+        // ============================================================
+        // 7. 全局搜索
+        // ============================================================
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            const banner = document.getElementById('search-banner');
+            if (searchQuery) {
+                clearBtn.classList.remove('hidden');
+                if (currentView !== 'knowledge') switchView('knowledge');
+                renderKnowledge();
+                banner.classList.remove('hidden');
+                document.getElementById('search-term-display').textContent = val.trim();
+            } else {
+                clearBtn.classList.add('hidden');
+                banner.classList.add('hidden');
+                renderKnowledge();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('global-search').value = '';
+            handleSearch('');
+        }
+
+        // ============================================================
+        // 8. 渲染知识点
+        // ============================================================
+        function filterChapter(ch) {
+            currentChapter = ch;
+            document.querySelectorAll('.ch-btn').forEach(btn => {
+                btn.className = btn.dataset.ch === ch
+                    ? 'ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-indigoTcm text-white'
+                    : 'ch-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition shadow-sm bg-white text-ink hover:bg-paperDark border border-paperDark';
+            });
+            renderKnowledge();
+        }
+
+        function renderKnowledge() {
+            const container = document.getElementById('knowledge-container');
+            const filtered = knowledgeData.filter(item => {
+                if (currentChapter !== 'all' && item.chapter !== currentChapter) return false;
+                if (searchQuery) return JSON.stringify(item).toLowerCase().includes(searchQuery);
+                return true;
+            });
+            if (searchQuery) document.getElementById('search-count-display').textContent = filtered.length;
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="text-center py-14 bg-white rounded-2xl border border-paperDark text-inkMuted">没有找到匹配 “${searchQuery}” 的知识点。</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-2xl shadow-sm border border-paperDark overflow-hidden">
+                    <div class="bg-indigoTcm/5 px-4 sm:px-5 py-3.5 border-b border-paperDark flex items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigoTcm text-paper">${item.chapterName}</span>
+                        <h2 class="text-lg sm:text-xl font-serif font-bold text-indigoTcm">${item.title}</h2>
+                    </div>
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                            <div class="bg-paper rounded-xl p-3 border border-paperDark/60"><strong class="text-cinnabar block mb-1">概念</strong>${item.concept}</div>
+                            <div class="bg-paper rounded-xl p-3 border border-paperDark/60"><strong class="text-indigoLight block mb-1">病因病机</strong>${item.pathogenesis}</div>
+                            <div class="bg-paper rounded-xl p-3 border border-paperDark/60"><strong class="text-jade block mb-1">治则</strong>${item.principle}</div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-paperDark">
+                            <table class="w-full text-left text-xs sm:text-sm min-w-[600px]">
+                                <thead class="bg-indigoTcm text-paper">
+                                    <tr>
+                                        <th class="py-2 px-3 w-1/6">证型</th>
+                                        <th class="py-2 px-3 w-2/6">主症 / 舌脉</th>
+                                        <th class="py-2 px-3 w-1/6">治法</th>
+                                        <th class="py-2 px-3 w-1/6">代表方剂</th>
+                                        <th class="py-2 px-3 w-1/6">常用药/要点</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-paperDark">
+                                    ${item.syndromes.map((s, i) => `
+                                        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-paper/40'}">
+                                            <td class="py-2 px-3 font-bold text-indigoTcm">${s.name}</td>
+                                            <td class="py-2 px-3 leading-relaxed">${s.symptom}</td>
+                                            <td class="py-2 px-3 text-jade font-medium">${s.method}</td>
+                                            <td class="py-2 px-3 text-cinnabar font-bold">${s.formula}</td>
+                                            <td class="py-2 px-3 text-inkMuted text-xs">${s.herbs}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ============================================================
+        // 9. 高频闪卡交互
+        // ============================================================
+        function filterFlashcards() {
+            const ch = document.getElementById('fc-chapter-filter').value;
+            const st = document.getElementById('fc-status-filter').value;
+            fcDeck = flashcardsData.filter(c => {
+                if (ch !== 'all' && c.ch !== ch) return false;
+                const status = fcStatusMap[c.id] || 'none';
+                if (st === 'review' && status !== 'review') return false;
+                if (st === 'mastered' && status !== 'mastered') return false;
+                return true;
+            });
+            fcIndex = 0;
+            renderCurrentCard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = fcDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+            }
+            fcIndex = 0;
+            renderCurrentCard();
+            showToast('闪卡已随机洗牌！');
+        }
+
+        function renderCurrentCard() {
+            document.getElementById('flashcard-stage').classList.remove('is-flipped');
+            if (!fcDeck.length) {
+                document.getElementById('fc-counter').textContent = '0 / 0';
+                document.getElementById('fc-front-disease').textContent = '提示';
+                document.getElementById('fc-front-syndrome').textContent = '当前筛选无卡片';
+                document.getElementById('fc-front-keywords').textContent = '请切换筛选条件继续背诵。';
+                return;
+            }
+            const c = fcDeck[fcIndex];
+            document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+            document.getElementById('fc-front-badge').textContent = c.chName;
+            document.getElementById('fc-front-disease').textContent = c.disease;
+            document.getElementById('fc-front-syndrome').textContent = c.syndrome;
+            document.getElementById('fc-front-keywords').textContent = c.keywords;
+            document.getElementById('fc-back-title').textContent = `${c.disease} · ${c.syndrome}`;
+            document.getElementById('fc-back-method').textContent = c.method;
+            document.getElementById('fc-back-formula').textContent = c.formula;
+            document.getElementById('fc-back-herbs').textContent = c.herbs;
+
+            const st = fcStatusMap[c.id];
+            const badge = document.getElementById('fc-status-badge');
+            if (st === 'mastered') {
+                badge.textContent = '已掌握';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-jadeLight text-jade';
+            } else if (st === 'review') {
+                badge.textContent = '待复习';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-cinnabarLight text-cinnabar';
+            } else {
+                badge.textContent = '未学习';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-paperDark text-inkMuted';
+            }
+        }
+
+        function flipCurrentCard() { if (fcDeck.length) document.getElementById('flashcard-stage').classList.toggle('is-flipped'); }
+        function nextCard() { if (fcDeck.length) { fcIndex = (fcIndex + 1) % fcDeck.length; renderCurrentCard(); } }
+        function prevCard() { if (fcDeck.length) { fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length; renderCurrentCard(); } }
+        function markCard(status) {
+            if (!fcDeck.length) return;
+            fcStatusMap[fcDeck[fcIndex].id] = status;
+            saveState();
+            renderCurrentCard();
+            showToast(status === 'mastered' ? '已标记为【已掌握】' : '已加入【待复习】');
+            setTimeout(nextCard, 300);
+        }
+
+        // ============================================================
+        // 10. 85题单选题库与双模式测验
+        // ============================================================
+        function setQuizFilter(filter) {
+            quizFilter = filter;
+            quizMode = 'sequential';
+            updateQuizModeButtons();
+            document.querySelectorAll('.qfilter-btn').forEach(btn => {
+                if (btn.dataset.qfilter === filter) {
+                    btn.className = filter === 'wrong'
+                        ? 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cinnabar text-white transition'
+                        : 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-indigoTcm text-white transition';
+                } else {
+                    btn.className = btn.dataset.qfilter === 'wrong'
+                        ? 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cinnabarLight text-cinnabar border border-cinnabar/25 hover:bg-cinnabar hover:text-white transition'
+                        : 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-paperDark text-ink hover:bg-indigoTcm/15 transition';
+                }
+            });
+            document.getElementById('btn-clear-wrong').classList.toggle('hidden', filter !== 'wrong');
+            renderQuizList();
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            if (mode === 'random20') {
+                const pool = quizFilter === 'all' || quizFilter === 'wrong'
+                    ? [...quizData]
+                    : quizData.filter(q => q.ch === quizFilter);
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                random20Ids = pool.slice(0, 20).map(x => x.id);
+                showToast(`已随机抽取 ${random20Ids.length} 道题组成模拟卷！`);
+            }
+            updateQuizModeButtons();
+            renderQuizList();
+        }
+
+        function updateQuizModeButtons() {
+            const seq = document.getElementById('btn-mode-seq');
+            const rand = document.getElementById('btn-mode-rand');
+            if (quizMode === 'sequential') {
+                seq.className = 'px-3 py-1.5 rounded-lg bg-indigoTcm text-white font-medium transition';
+                rand.className = 'px-3 py-1.5 rounded-lg bg-paperDark text-ink hover:bg-indigoTcm hover:text-white font-medium transition';
+            } else {
+                rand.className = 'px-3 py-1.5 rounded-lg bg-jade text-white font-medium transition';
+                seq.className = 'px-3 py-1.5 rounded-lg bg-paperDark text-ink hover:bg-indigoTcm hover:text-white font-medium transition';
+            }
+        }
+
+        function renderQuizList() {
+            const container = document.getElementById('quiz-container');
+            let list = [];
+            if (quizMode === 'random20') {
+                list = random20Ids.map(id => quizData.find(q => q.id === id)).filter(Boolean);
+            } else {
+                list = quizData.filter(q => {
+                    if (quizFilter === 'wrong') return quizWrongList.includes(q.id);
+                    if (quizFilter !== 'all' && q.ch !== quizFilter) return false;
+                    return true;
+                });
+            }
+
+            if (!list.length) {
+                container.innerHTML = `<div class="text-center py-12 bg-white rounded-2xl border border-paperDark"><i class="fa-solid fa-circle-check text-4xl text-jade mb-3"></i><p class="text-ink font-medium">${quizFilter === 'wrong' ? '错题本空空如也，继续保持！' : '当前分类暂无题目。'}</p></div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((q, idx) => {
+                const userAns = quizAnswers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = isAnswered && userAns === q.ans;
+                const chLabel = q.ch === 'general' ? '总论' : q.ch === 'lung' ? '肺系' : q.ch === 'heart' ? '心脑系' : '脾胃系';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-paperDark">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <h3 class="text-sm sm:text-base font-medium text-ink leading-relaxed">
+                                <span class="inline-block px-2 py-0.5 rounded bg-indigoTcm/10 text-indigoTcm text-xs font-bold mr-1.5">${idx + 1}</span>
+                                <span class="inline-block px-1.5 py-0.5 rounded bg-paperDark text-inkMuted text-[11px] mr-1.5">${chLabel}</span>
+                                ${q.q}
+                            </h3>
+                            ${quizFilter === 'wrong' ? `<button onclick="removeWrong('${q.id}')" class="shrink-0 text-xs text-inkMuted hover:text-jade px-2 py-1 rounded border border-paperDark" title="移出错题本"><i class="fa-solid fa-check"></i> 移出</button>` : ''}
+                        </div>
+                        <div class="space-y-2">
+                            ${q.opts.map((opt, optIdx) => {
+                                let cls = 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ';
+                                if (!isAnswered) {
+                                    cls += 'border-paperDark bg-paper/40 hover:bg-indigoTcm/10 hover:border-indigoTcm/30 active:bg-indigoTcm/15 cursor-pointer';
+                                } else if (optIdx === q.ans) {
+                                    cls += 'border-jade bg-jadeLight text-jade font-bold';
+                                } else if (optIdx === userAns && optIdx !== q.ans) {
+                                    cls += 'border-cinnabar bg-cinnabarLight text-cinnabar font-bold';
+                                } else {
+                                    cls += 'border-paperDark/50 bg-paper/20 text-inkMuted opacity-70';
+                                }
+                                return `<button ${isAnswered ? 'disabled' : `onclick="selectAnswer('${q.id}', ${optIdx})"`} class="${cls}">${opt}</button>`;
+                            }).join('')}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="mt-3.5 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-jadeLight text-jade border border-jade/20' : 'bg-cinnabarLight text-cinnabar border border-cinnabar/20'}">
+                                <p class="font-bold mb-1">${isCorrect ? '<i class="fa-solid fa-circle-check mr-1"></i>回答正确！' : '<i class="fa-solid fa-circle-xmark mr-1"></i>回答错误（已自动收入错题本）'}</p>
+                                <p class="text-ink leading-relaxed"><strong class="text-indigoTcm">解析：</strong>${q.exp}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectAnswer(qId, optIdx) {
+            const q = quizData.find(x => x.id === qId);
+            if (!q) return;
+            quizAnswers[qId] = optIdx;
+            if (optIdx !== q.ans) {
+                if (!quizWrongList.includes(qId)) quizWrongList.push(qId);
+            } else {
+                quizWrongList = quizWrongList.filter(id => id !== qId);
+            }
+            saveState();
+            renderQuizList();
+        }
+
+        function removeWrong(qId) {
+            quizWrongList = quizWrongList.filter(id => id !== qId);
+            saveState();
+            renderQuizList();
+            showToast('已从错题本移出');
+        }
+
+        function clearWrongBook() {
+            quizWrongList = [];
+            saveState();
+            renderQuizList();
+            showToast('错题本已清空');
+        }
+
+        function resetQuizProgress() {
+            quizAnswers = {};
+            quizWrongList = [];
+            saveState();
+            renderQuizList();
+            showToast('全部答题记录已重置');
+        }
+
+        // ============================================================
+        // 11. 病例分析演练
+        // ============================================================
+        function renderCases() {
+            document.getElementById('cases-container').innerHTML = casesData.map(c => `
+                <div class="bg-white rounded-2xl shadow-sm border border-paperDark overflow-hidden">
+                    <div class="bg-paperDark/60 px-4 sm:px-5 py-3 flex items-center justify-between border-b border-paperDark">
+                        <span class="font-serif font-bold text-indigoTcm text-sm sm:text-base">${c.title}</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigoTcm/10 text-indigoTcm font-medium">${c.chName}</span>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        <p class="text-ink leading-relaxed mb-4 text-sm sm:text-base">${c.desc}</p>
+                        <button onclick="document.getElementById('case-ans-${c.id}').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-indigoTcm text-white text-xs sm:text-sm font-medium hover:bg-indigoLight transition">
+                            <i class="fa-solid fa-eye mr-1.5"></i>展开/收起标准答案
+                        </button>
+                        <div id="case-ans-${c.id}" class="hidden mt-4 pt-4 border-t border-dashed border-paperDark space-y-2 text-xs sm:text-sm animate-fade-in">
+                            <p><strong class="text-indigoTcm">中医诊断：</strong><span class="font-bold text-cinnabar">${c.diagnosis}</span></p>
+                            <p><strong class="text-indigoTcm">辨证分型：</strong><span class="font-bold text-cinnabar">${c.syndrome}</span></p>
+                            <p class="leading-relaxed"><strong class="text-indigoTcm">证候分析：</strong>${c.analysis}</p>
+                            <p><strong class="text-indigoTcm">治疗法则：</strong><span class="text-jade font-bold">${c.method}</span></p>
+                            <p><strong class="text-indigoTcm">代表方剂：</strong><span class="font-bold">${c.formula}</span></p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProgressUI();
+            renderKnowledge();
+        });
+    </script>
+</body>
+</html>
